@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './App.module.css';
+import PadelDemo from './PadelDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
 
@@ -103,6 +104,53 @@ function buildWhatsAppLink(appName, detail) {
 
 export default function App() {
   const [activeFilter, setActiveFilter] = useState('Todas');
+  const [showPadelDemo, setShowPadelDemo] = useState(() => {
+    return new URLSearchParams(window.location.search).get('demo') === 'padel';
+  });
+
+  useEffect(() => {
+    const onPopState = () => {
+      setShowPadelDemo(new URLSearchParams(window.location.search).get('demo') === 'padel');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const openPadelDemo = () => {
+    window.history.pushState({}, '', '?demo=padel');
+    setShowPadelDemo(true);
+    window.scrollTo(0, 0);
+  };
+
+  const closePadelDemo = () => {
+    window.history.pushState({}, '', window.location.pathname);
+    setShowPadelDemo(false);
+    window.scrollTo(0, 0);
+  };
+
+  if (showPadelDemo) {
+    return (
+      <div className={styles.page}>
+        <header className={styles.header}>
+          <div className={`${styles.container} ${styles.header__inner}`}>
+            <button
+              type="button"
+              onClick={closePadelDemo}
+              className={`${styles.button} ${styles['button--secondary']}`}
+            >
+              ← Volver al Catálogo
+            </button>
+            <span className={styles.header__badge}>Demo KSM Padel Club</span>
+          </div>
+        </header>
+        <main className={styles.section}>
+          <div className={styles.container}>
+            <PadelDemo />
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   const filteredApps =
     activeFilter === 'Todas'
@@ -221,6 +269,15 @@ export default function App() {
                     >
                       Adquirir Licencia
                     </a>
+                    {app.id === 'ksm-padel' && (
+                      <button
+                        type="button"
+                        onClick={openPadelDemo}
+                        className={`${styles.button} ${styles['button--secondary']}`}
+                      >
+                        Ver Demo en Vivo
+                      </button>
+                    )}
                     {app.demoUrl && (
                       <a
                         href={app.demoUrl}
