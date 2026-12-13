@@ -1,37 +1,130 @@
+import { useState } from 'react';
 import styles from './App.module.css';
 
-// Reemplaza estos enlaces con tu link de Comunidad de WhatsApp y tu número de WhatsApp Business
-const WHATSAPP_COMMUNITY_URL = 'https://chat.whatsapp.com/TU_LINK_DE_COMUNIDAD';
-const WHATSAPP_VIP_URL =
-  'https://wa.me/5490000000000?text=Hola!%20Quiero%20sumarme%20a%20KSM%20Builders%20VIP';
+const WHATSAPP_NUMBER = '5491166508379';
+
+const MICROAPPS = [
+  {
+    id: 'presupuestos-oficios',
+    name: 'Presupuestos para Oficios',
+    category: 'Pago Único',
+    price: 'USD 27',
+    problem: 'Plomeros, electricistas y técnicos que envían cotizaciones desordenadas por WhatsApp.',
+    features: [
+      'Genera presupuestos profesionales en 1 minuto',
+      'Listo para enviar por WhatsApp o PDF',
+      'Funciona en celular sin instalar nada',
+    ],
+    highlighted: true,
+  },
+  {
+    id: 'costeo-recetas',
+    name: 'Costeo de Recetas (Pastelería)',
+    category: 'Pago Único',
+    price: 'USD 19',
+    problem: 'Pasteleros y emprendedores gastronómicos que fijan precios sin calcular su costo real.',
+    features: [
+      'Desglose exacto por gramos e insumos',
+      'Cálculo automático de margen (1.5x, 2x, 2.5x)',
+      'Actualización rápida de precios',
+    ],
+    highlighted: false,
+  },
+  {
+    id: 'control-gastos',
+    name: 'Control de Gastos Personales',
+    category: 'Pago Único',
+    price: 'USD 17',
+    problem: 'Personas que llegan justas a fin de mes sin claridad sobre en qué se va su dinero.',
+    features: [
+      'Registro diario en 10 segundos',
+      'Resumen visual por categorías',
+      'Privacidad total en tu navegador',
+    ],
+    highlighted: false,
+  },
+  {
+    id: 'turnos-agenda',
+    name: 'Agenda y Turnos Rápidos',
+    category: 'Suscripción',
+    price: 'USD 12 / mes',
+    problem: 'Profesionales y canchas/estudios que pierden tiempo coordinando horarios por chat.',
+    features: [
+      'Link propio para que reserven solos',
+      'Recordatorios listos para WhatsApp',
+      'Panel simple desde el celular',
+    ],
+    highlighted: false,
+  },
+  {
+    id: 'tarifa-hora',
+    name: 'Calculadora de Tarifa por Hora',
+    category: 'Pago Único',
+    price: 'USD 12',
+    problem: 'Freelancers e independientes sin criterio claro para cotizar su tiempo y gastos fijos.',
+    features: [
+      'Calcula tu valor hora mínimo rentable',
+      'Incluye impuestos y días no laborables',
+      'Exporta tu tarifa base al instante',
+    ],
+    highlighted: false,
+  },
+  {
+    id: 'libreta-mascota',
+    name: 'Libreta Digital de Mascota',
+    category: 'Pago Único',
+    price: 'USD 9',
+    problem: 'Dueños que olvidan fechas de vacunación, desparasitación y controles veterinarios.',
+    features: [
+      'Historial de vacunas y peso',
+      'Alertas de próximos controles',
+      'Acceso rápido en cualquier emergencia',
+    ],
+    highlighted: false,
+  },
+];
+
+const FILTERS = ['Todas', 'Pago Único', 'Suscripción'];
+
+function buildWhatsAppLink(appName, price) {
+  const text = `Hola Saul! Me interesa la MicroApp "${appName}" (${price}). ¿Me pasas el acceso o demo?`;
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+}
 
 export default function App() {
+  const [activeFilter, setActiveFilter] = useState('Todas');
+
+  const filteredApps =
+    activeFilter === 'Todas'
+      ? MICROAPPS
+      : MICROAPPS.filter((app) => app.category === activeFilter);
+
   return (
     <div className={styles.page}>
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.header__inner}`}>
           <a href="#inicio" className={styles.header__brand}>
-            <span>KSM MicroApps</span>
-            <span className={styles.header__badge}>Lab</span>
+            <span>KSM</span>
+            <span className={styles.header__badge}>MicroApps</span>
           </a>
 
           <nav className={styles.header__nav}>
-            <a href="#como-funciona" className={styles.header__link}>
-              Cómo funciona
+            <a href="#catalogo" className={styles.header__link}>
+              Catálogo
             </a>
-            <a href="#planes" className={styles.header__link}>
-              Membresía
+            <a href="#a-medida" className={styles.header__link}>
+              A Medida
             </a>
-            <a href="#reglas" className={styles.header__link}>
-              Reglas
+            <a href="#faq" className={styles.header__link}>
+              Preguntas
             </a>
             <a
-              href={WHATSAPP_COMMUNITY_URL}
+              href={buildWhatsAppLink('Consulta general', 'Catálogo')}
               target="_blank"
               rel="noreferrer"
               className={`${styles.button} ${styles['button--primary']}`}
             >
-              Unirme Gratis
+              Consultar por WhatsApp
             </a>
           </nav>
         </div>
@@ -40,150 +133,133 @@ export default function App() {
       <main>
         <section id="inicio" className={styles.hero}>
           <div className={`${styles.container} ${styles.hero__content}`}>
-            <span className={styles.hero__eyebrow}>Comunidad de Aprendizaje en WhatsApp</span>
+            <span className={styles.hero__eyebrow}>Sin descargas · Celular y PC · Entrega inmediata</span>
             <h1 className={styles.hero__title}>
-              De la idea a tu primera <span className={styles.hero__highlight}>MicroApp real</span>
+              MicroApps listas para <span className={styles.hero__highlight}>resolver tu día</span>
             </h1>
             <p className={styles.hero__subtitle}>
-              Conecta con otros creadores, resuelve bloqueos técnicos y construye herramientas útiles,
-              automatizaciones y proyectos con IA paso a paso.
+              Herramientas web ligeras, rápidas y enfocadas en un solo problema real. Paga una vez o
+              suscríbete y úsala hoy mismo desde tu navegador.
             </p>
             <div className={styles.hero__actions}>
-              <a
-                href={WHATSAPP_COMMUNITY_URL}
-                target="_blank"
-                rel="noreferrer"
-                className={`${styles.button} ${styles['button--primary']}`}
-              >
-                Entrar a la Comunidad Gratis
+              <a href="#catalogo" className={`${styles.button} ${styles['button--primary']}`}>
+                Ver MicroApps Disponibles
               </a>
-              <a href="#planes" className={`${styles.button} ${styles['button--secondary']}`}>
-                Ver Mentoría VIP
+              <a href="#a-medida" className={`${styles.button} ${styles['button--secondary']}`}>
+                Quiero una a medida
               </a>
             </div>
           </div>
         </section>
 
-        <section id="como-funciona" className={`${styles.section} ${styles['section--alt']}`}>
+        <section id="catalogo" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>¿Cómo funciona por dentro?</h2>
+              <h2 className={styles.section__title}>Catálogo de MicroApps</h2>
               <p className={styles.section__description}>
-                Sin plataformas complicadas. Todo ocurre directo en nuestra Comunidad de WhatsApp.
+                Elige la herramienta que necesitas. Acceso inmediato tras el pago por MercadoPago o
+                PayPal.
               </p>
+
+              <div className={styles.hero__actions}>
+                {FILTERS.map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setActiveFilter(filter)}
+                    className={`${styles.button} ${
+                      activeFilter === filter ? styles['button--primary'] : styles['button--secondary']
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                ))}
+              </div>
             </header>
 
             <div className={`${styles.grid} ${styles['grid--3']}`}>
-              <article className={styles.card}>
-                <span className={styles.card__icon}>👋</span>
-                <h3 className={styles.card__title}>1. Preséntate y Conecta</h3>
-                <p className={styles.card__text}>
-                  Cuéntanos qué sabes hacer y qué problema quieres resolver. Encuentra socios o
-                  colaboradores para tu idea.
-                </p>
-              </article>
+              {filteredApps.map((app) => (
+                <article
+                  key={app.id}
+                  className={`${styles.card} ${app.highlighted ? styles['card--highlighted'] : ''}`}
+                >
+                  <span className={styles.hero__eyebrow}>{app.category}</span>
+                  <h3 className={styles.card__title}>{app.name}</h3>
+                  <p className={styles.card__price}>{app.price}</p>
+                  <p className={styles.card__text}>{app.problem}</p>
 
-              <article className={styles.card}>
-                <span className={styles.card__icon}>🛠️</span>
-                <h3 className={styles.card__title}>2. Construye sin trabarte</h3>
-                <p className={styles.card__text}>
-                  Comparte tus dudas de código, prompts o APIs en el subgrupo técnico y recibe ayuda
-                  práctica de la comunidad.
-                </p>
-              </article>
+                  <ul className={styles.card__list}>
+                    {app.features.map((feat) => (
+                      <li key={feat} className={styles['card__list-item']}>
+                        ✓ {feat}
+                      </li>
+                    ))}
+                  </ul>
 
-              <article className={styles.card}>
-                <span className={styles.card__icon}>🚀</span>
-                <h3 className={styles.card__title}>3. Lanza y Monetiza</h3>
-                <p className={styles.card__text}>
-                  Muestra tus avances, recibe feedback real y aprende a llevar tu microapp a
-                  producción para generar ingresos.
-                </p>
-              </article>
+                  <a
+                    href={buildWhatsAppLink(app.name, app.price)}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${styles.button} ${
+                      app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                    }`}
+                  >
+                    Comprar / Pedir Demo
+                  </a>
+                </article>
+              ))}
             </div>
           </div>
         </section>
 
-        <section id="planes" className={styles.section}>
+        <section id="a-medida" className={styles.section}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>Elige cómo participar</h2>
+              <h2 className={styles.section__title}>¿Necesitas una MicroApp para tu negocio?</h2>
               <p className={styles.section__description}>
-                Empieza gratis hoy mismo o acelera tu proyecto con acompañamiento directo.
+                Si tienes un problema específico en tu oficio o empresa, la diseñamos y la dejamos
+                funcionando en tu propio link en días.
               </p>
-            </header>
-
-            <div className={`${styles.grid} ${styles['grid--2']}`}>
-              <article className={styles.card}>
-                <h3 className={styles.card__title}>Comunidad Abierta</h3>
-                <p className={styles.card__price}>
-                  \$0 <span className={styles['card__price-note']}>/ para siempre</span>
-                </p>
-                <ul className={styles.card__list}>
-                  <li className={styles['card__list-item']}>✓ Acceso a la Comunidad de WhatsApp</li>
-                  <li className={styles['card__list-item']}>✓ Subgrupos de Ideas, Ayuda y Avances</li>
-                  <li className={styles['card__list-item']}>✓ Conexión con otros creadores</li>
-                </ul>
+              <div className={styles.hero__actions}>
                 <a
-                  href={WHATSAPP_COMMUNITY_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`${styles.button} ${styles['button--secondary']}`}
-                >
-                  Unirme Gratis
-                </a>
-              </article>
-
-              <article className={`${styles.card} ${styles['card--highlighted']}`}>
-                <h3 className={styles.card__title}>KSM Builders VIP</h3>
-                <p className={styles.card__price}>
-                  \$15 USD <span className={styles['card__price-note']}>/ mes</span>
-                </p>
-                <ul className={styles.card__list}>
-                  <li className={styles['card__list-item']}>✓ Todo lo de la Comunidad Abierta</li>
-                  <li className={styles['card__list-item']}>✓ 1 Mentoría grupal en vivo por semana</li>
-                  <li className={styles['card__list-item']}>✓ Revisión de código y arquitectura</li>
-                  <li className={styles['card__list-item']}>✓ Plantillas base y prioridad en dudas</li>
-                </ul>
-                <a
-                  href={WHATSAPP_VIP_URL}
+                  href={buildWhatsAppLink('MicroApp a Medida', 'Cotización')}
                   target="_blank"
                   rel="noreferrer"
                   className={`${styles.button} ${styles['button--primary']}`}
                 >
-                  Quiero acceso VIP
+                  Cotizar mi MicroApp por WhatsApp
                 </a>
-              </article>
-            </div>
+              </div>
+            </header>
           </div>
         </section>
 
-        <section id="reglas" className={`${styles.section} ${styles['section--alt']}`}>
+        <section id="faq" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>Reglas de Oro</h2>
-              <p className={styles.section__description}>
-                Mantenemos un ambiente sano, seguro y enfocado en construir.
-              </p>
+              <h2 className={styles.section__title}>Preguntas Frecuentes</h2>
             </header>
 
             <div className={`${styles.grid} ${styles['grid--3']}`}>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>Respeto y Cero Ego</h3>
+                <h3 className={styles.card__title}>¿Tengo que descargar algo?</h3>
                 <p className={styles.card__text}>
-                  Todos empezamos desde cero. Críticas siempre constructivas y sobre el proyecto.
+                  No. Todas las MicroApps funcionan directo en el navegador de tu celular o
+                  computadora.
                 </p>
               </article>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>Privacidad y Cero Spam</h3>
+                <h3 className={styles.card__title}>¿Cómo pago y recibo el acceso?</h3>
                 <p className={styles.card__text}>
-                  Prohibido escribir al privado a otros miembros para vender o hacer spam sin permiso.
+                  Puedes abonar por MercadoPago (alias saul.tula.mp) o PayPal. Apenas confirmas, te
+                  enviamos tu link de acceso.
                 </p>
               </article>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>Tu código es tuyo</h3>
+                <h3 className={styles.card__title}>¿Pago único o suscripción?</h3>
                 <p className={styles.card__text}>
-                  Lo que construyas te pertenece 100%. Nunca compartas API keys ni datos sensibles.
+                  Depende de la herramienta: la mayoría son de pago único de por vida, y las que
+                  requieren servidor tienen suscripción mensual.
                 </p>
               </article>
             </div>
@@ -193,7 +269,7 @@ export default function App() {
 
       <footer className={styles.footer}>
         <div className={styles.container}>
-          <p>© {new Date().getFullYear()} KSM MicroApps Lab — ksmservicios.com.ar</p>
+          <p>© {new Date().getFullYear()} KSM MicroApps — microapps.ksmservicios.com.ar</p>
         </div>
       </footer>
     </div>

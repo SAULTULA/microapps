@@ -60,10 +60,12 @@ Configúralas en *Herramientas para la empresa > Respuestas rápidas*:
 
 * **Atajo `/pago`:**
   > ¡Genial que quieras sumarte a *KSM Builders VIP*! 🚀
-  > El valor mensual es de *[PRECIO]*. Puedes abonar por:
-  > • *Transferencia / Alias:* [TU_ALIAS]
-  > • *Link de pago:* [TU_LINK]
+  > El valor mensual es de *\$15 USD* (o su equivalente en ARS). Puedes abonar por:
+  > • *MercadoPago / Transferencia (Alias):* `saul.tula.mp`
+  > • *PayPal:* `saultula.st@gmail.com`
   > Apenas envíes el comprobante por aquí, te paso el acceso al Grupo VIP y al calendario de mentorías en vivo.
+
+* **Control interno (Google Sheets):** [Abrir planilla microapps-comunidad](https://docs.google.com/spreadsheets/d/1IQh5vXRwQOBSN0RXwIv-wtzSIbZgD-lOcbEghfGXFZI/edit?gid=0#gid=0)
 
 ---
 
