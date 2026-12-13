@@ -1,0 +1,363 @@
+import { useState } from 'react';
+import styles from './PedidosDemo.module.css';
+
+const WHATSAPP_NUMBER = '5491166508379';
+const DEMO_PIN = '1234';
+
+const INITIAL_PRODUCTS = [
+  {
+    id: 1,
+    name: 'Doble Cheese Burger',
+    category: 'Hamburguesas',
+    price: 9500,
+    emoji: '🍔',
+    desc: 'Doble medallón smash, cheddar, cebolla caramelizada y papas.',
+    available: true,
+  },
+  {
+    id: 2,
+    name: 'Pizza Muzzarella Grande',
+    category: 'Pizzas',
+    price: 11000,
+    emoji: '🍕',
+    desc: '8 porciones, salsa casera, muzzarella y aceitunas.',
+    available: true,
+  },
+  {
+    id: 3,
+    name: 'Papas con Cheddar',
+    category: 'Hamburguesas',
+    price: 5500,
+    emoji: '🍟',
+    desc: 'Porción abundante con cheddar fundido y verdeo.',
+    available: true,
+  },
+  {
+    id: 4,
+    name: 'Coca-Cola 1.5L',
+    category: 'Bebidas',
+    price: 3800,
+    emoji: '🥤',
+    desc: 'Bien fría.',
+    available: true,
+  },
+];
+
+const CATEGORIES = ['Todas', 'Hamburguesas', 'Pizzas', 'Bebidas'];
+
+export default function PedidosDemo() {
+  const [view, setView] = useState('client'); // 'client' | 'admin'
+  const [pinInput, setPinInput] = useState('');
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+
+  const [isOpen, setIsOpen] = useState(true);
+  const [deliveryCost, setDeliveryCost] = useState(1500);
+  const [products, setProducts] = useState(INITIAL_PRODUCTS);
+  const [activeCat, setActiveCat] = useState('Todas');
+
+  const [cart, setCart] = useState([]);
+  const [deliveryMode, setDeliveryMode] = useState('delivery'); // 'delivery' | 'retiro'
+  const [paymentMethod, setPaymentMethod] = useState('Transferencia');
+  const [address, setAddress] = useState('');
+
+  const [newName, setNewName] = useState('');
+  const [newPrice, setNewPrice] = useState('');
+  const [newCat, setNewCat] = useState('Hamburguesas');
+
+  const filteredProducts =
+    activeCat === 'Todas' ? products : products.filter((p) => p.category === activeCat);
+
+  const addToCart = (prod) => {
+    if (!prod.available || !isOpen) return;
+    setCart((prev) => {
+      const existing = prev.find((item) => item.id === prod.id);
+      if (existing) {
+        return prev.map((item) => (item.id === prod.id ? { ...item, qty: item.qty + 1 } : item));
+      }
+      return [...prev, { ...prod, qty: 1 }];
+    });
+  };
+
+  const updateQty = (id, delta) => {
+    setCart((prev) =>
+      prev
+        .map((item) => (item.id === id ? { ...item, qty: item.qty + delta } : item))
+        .filter((item) => item.qty > 0)
+    );
+  };
+
+  const subtotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+  const shipping = deliveryMode === 'delivery' && cart.length > 0 ? deliveryCost : 0;
+  const total = subtotal + shipping;
+
+  const sendOrderWhatsApp = () => {
+    if (cart.length === 0 || !isOpen) return;
+    const lines = cart.map(
+      (item) => `• ${item.qty}x ${item.name} (\$${(item.price * item.qty).toLocaleString('es-AR')})`
+    );
+    const modeLine =
+      deliveryMode === 'delivery'
+        ? `🚚 *Delivery:* ${address.trim() || 'A coordinar'} (Envío \$${shipping.toLocaleString('es-AR')})`
+        : '🏪 *Retiro en local*';
+    const msg = `🍔 *NUEVO PEDIDO — KSM Burger*\n\n${lines.join('\n')}\n\n${modeLine}\n💳 *Pago:* ${paymentMethod}\n💰 *Total:* \$${total.toLocaleString('es-AR')}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
+  const unlockAdmin = (e) => {
+    e.preventDefault();
+    if (pinInput === DEMO_PIN) {
+      setAdminUnlocked(true);
+      setPinInput('');
+    }
+  };
+
+  const toggleStock = (id) => {
+    setProducts((prev) => prev.map((p) => (p.id === id ? { ...p, available: !p.available } : p)));
+  };
+
+  const addProduct = (e) => {
+    e.preventDefault();
+    const priceNum = Number(newPrice);
+    if (!newName.trim() || !priceNum) return;
+    setProducts((prev) => [
+      ...prev,
+      {
+        id: Date.now(),
+        name: newName.trim(),
+        category: newCat,
+        price: priceNum,
+        emoji: '🍽️',
+        desc: 'Agregado desde el panel del dueño.',
+        available: true,
+      },
+    ]);
+    setNewName('');
+    setNewPrice('');
+  };
+
+  return (
+    <div className={styles.pedidos}>
+      <div className={styles.pedidos__header}>
+        <div className={styles['pedidos__title-group']}>
+          <span
+            className={`${styles.pedidos__status} ${
+              isOpen ? styles['pedidos__status--open'] : styles['pedidos__status--closed']
+            }`}
+          >
+            {isOpen ? '🟢 Abierto ahora · Pedidos por WhatsApp' : '🔴 Cerrado temporalmente'}
+          </span>
+          <h3 className={styles.pedidos__title}>KSM Pedidos — Menú Digital</h3>
+        </div>
+
+        <div className={styles.pedidos__tabs}>
+          <button
+            type="button"
+            onClick={() => setView('client')}
+            className={`${styles.pedidos__tab} ${view === 'client' ? styles['pedidos__tab--active'] : ''}`}
+          >
+            Vista Cliente
+          </button>
+          <button
+            type="button"
+            onClick={() => setView('admin')}
+            className={`${styles.pedidos__tab} ${view === 'admin' ? styles['pedidos__tab--active'] : ''}`}
+          >
+            Vista Dueño (Admin)
+          </button>
+        </div>
+      </div>
+
+      {view === 'admin' && !adminUnlocked ? (
+        <form onSubmit={unlockAdmin} className={styles['form-row']}>
+          <input
+            type="password"
+            placeholder="PIN Admin (1234)"
+            value={pinInput}
+            onChange={(e) => setPinInput(e.target.value)}
+            className={styles.input}
+          />
+          <button type="submit" className={styles.btn}>
+            Entrar
+          </button>
+        </form>
+      ) : view === 'admin' ? (
+        <div className={styles.cart}>
+          <div className={styles['form-row']}>
+            <button type="button" onClick={() => setIsOpen(!isOpen)} className={styles.btn}>
+              {isOpen ? 'Cerrar Local Ahora' : 'Abrir Local Ahora'}
+            </button>
+            <input
+              type="number"
+              value={deliveryCost}
+              onChange={(e) => setDeliveryCost(Number(e.target.value) || 0)}
+              className={styles.input}
+              placeholder="Costo Delivery"
+            />
+          </div>
+
+          <form onSubmit={addProduct} className={styles['form-row']}>
+            <input
+              type="text"
+              placeholder="Nuevo producto"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              className={styles.input}
+            />
+            <input
+              type="number"
+              placeholder="Precio"
+              value={newPrice}
+              onChange={(e) => setNewPrice(e.target.value)}
+              className={styles.input}
+            />
+            <select
+              value={newCat}
+              onChange={(e) => setNewCat(e.target.value)}
+              className={styles.select}
+            >
+              <option value="Hamburguesas">Hamburguesas</option>
+              <option value="Pizzas">Pizzas</option>
+              <option value="Bebidas">Bebidas</option>
+            </select>
+            <button type="submit" className={styles.btn}>
+              Agregar
+            </button>
+          </form>
+
+          <div className={styles.cart__list}>
+            {products.map((p) => (
+              <div key={p.id} className={styles.cart__item}>
+                <span>
+                  {p.emoji} {p.name} (\${p.price.toLocaleString('es-AR')})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => toggleStock(p.id)}
+                  className={`${styles.btn} ${styles['btn--secondary']}`}
+                >
+                  {p.available ? 'Disponible' : 'Sin stock'}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className={styles.pedidos__tabs}>
+            {CATEGORIES.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCat(cat)}
+                className={`${styles.pedidos__tab} ${
+                  activeCat === cat ? styles['pedidos__tab--active'] : ''
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          <div className={styles.pedidos__layout}>
+            <div className={styles['menu-grid']}>
+              {filteredProducts.map((p) => (
+                <article
+                  key={p.id}
+                  className={`${styles.product} ${!p.available ? styles['product--out'] : ''}`}
+                >
+                  <span className={styles.product__emoji}>{p.emoji}</span>
+                  <h4 className={styles.product__name}>{p.name}</h4>
+                  <p className={styles.product__desc}>{p.desc}</p>
+                  <div className={styles.product__footer}>
+                    <span className={styles.product__price}>
+                      \${p.price.toLocaleString('es-AR')}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!p.available || !isOpen}
+                      onClick={() => addToCart(p)}
+                      className={styles.btn}
+                    >
+                      {p.available ? '+ Agregar' : 'Agotado'}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <aside className={styles.cart}>
+              <h4 className={styles.cart__title}>Tu Pedido</h4>
+              {cart.length === 0 ? (
+                <p className={styles.product__desc}>Agrega productos del menú para armar tu pedido.</p>
+              ) : (
+                <div className={styles.cart__list}>
+                  {cart.map((item) => (
+                    <div key={item.id} className={styles.cart__item}>
+                      <span>{item.name}</span>
+                      <div className={styles.cart__qty}>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.id, -1)}
+                          className={`${styles.btn} ${styles['btn--secondary']}`}
+                        >
+                          -
+                        </button>
+                        <strong>{item.qty}</strong>
+                        <button
+                          type="button"
+                          onClick={() => updateQty(item.id, 1)}
+                          className={`${styles.btn} ${styles['btn--secondary']}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <select
+                value={deliveryMode}
+                onChange={(e) => setDeliveryMode(e.target.value)}
+                className={styles.select}
+              >
+                <option value="delivery">Delivery (+\${deliveryCost.toLocaleString('es-AR')})</option>
+                <option value="retiro">Retiro en local (Gratis)</option>
+              </select>
+
+              {deliveryMode === 'delivery' && (
+                <input
+                  type="text"
+                  placeholder="Tu dirección y entre calles"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  className={styles.input}
+                />
+              )}
+
+              <select
+                value={paymentMethod}
+                onChange={(e) => setPaymentMethod(e.target.value)}
+                className={styles.select}
+              >
+                <option value="Transferencia">Pago: Transferencia</option>
+                <option value="Efectivo">Pago: Efectivo</option>
+              </select>
+
+              <p className={styles.cart__total}>Total: \${total.toLocaleString('es-AR')}</p>
+
+              <button
+                type="button"
+                disabled={cart.length === 0 || !isOpen}
+                onClick={sendOrderWhatsApp}
+                className={styles.btn}
+              >
+                Enviar Pedido por WhatsApp
+              </button>
+            </aside>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

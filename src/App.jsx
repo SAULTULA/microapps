@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
 import styles from './App.module.css';
 import PadelDemo from './PadelDemo.jsx';
+import PedidosDemo from './PedidosDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
-const PADEL_DEMO_KEY = 'KSM-PADEL-2026';
+const DEMO_KEYS = {
+  padel: 'KSM-PADEL-2026',
+  pedidos: 'KSM-PEDIDOS-2026',
+};
 
 const MICROAPPS = [
   {
@@ -22,6 +26,23 @@ const MICROAPPS = [
     demoUrl: null,
     releaseUrl: null,
     highlighted: true,
+  },
+  {
+    id: 'ksm-pedidos',
+    name: 'KSM Pedidos WhatsApp',
+    category: 'Web / Android',
+    license: 'Suscripción Mensual · Sin comisiones',
+    version: 'v1.0.0',
+    problem:
+      'Menú digital y carrito rápido para rotiserías, hamburgueserías y emprendedores: el cliente arma su pedido y llega ordenado directo a tu WhatsApp.',
+    features: [
+      'Vista Cliente con carrito + Vista Dueño con PIN',
+      'Control de stock y botón Abierto / Cerrado',
+      'Activación con Sistema de Licencias KSM',
+    ],
+    demoUrl: null,
+    releaseUrl: null,
+    highlighted: false,
   },
   {
     id: 'ksm-soberana',
@@ -105,48 +126,47 @@ function buildWhatsAppLink(appName, detail) {
 
 export default function App() {
   const [activeFilter, setActiveFilter] = useState('Todas');
-  const [showPadelDemo, setShowPadelDemo] = useState(() => {
-    return new URLSearchParams(window.location.search).get('demo') === 'padel';
+  const [activeDemo, setActiveDemo] = useState(() => {
+    const d = new URLSearchParams(window.location.search).get('demo');
+    return d === 'padel' || d === 'pedidos' ? d : null;
   });
   const [demoKeyInput, setDemoKeyInput] = useState('');
   const [demoUnlocked, setDemoUnlocked] = useState(false);
 
   useEffect(() => {
     const onPopState = () => {
-      setShowPadelDemo(new URLSearchParams(window.location.search).get('demo') === 'padel');
+      const d = new URLSearchParams(window.location.search).get('demo');
+      setActiveDemo(d === 'padel' || d === 'pedidos' ? d : null);
+      setDemoUnlocked(false);
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  const openPadelDemo = () => {
-    window.history.pushState({}, '', '?demo=padel');
-    setShowPadelDemo(true);
-    window.scrollTo(0, 0);
-  };
-
-  const closePadelDemo = () => {
+  const closeDemo = () => {
     window.history.pushState({}, '', window.location.pathname);
-    setShowPadelDemo(false);
+    setActiveDemo(null);
+    setDemoUnlocked(false);
     window.scrollTo(0, 0);
   };
 
   const unlockDemo = (e) => {
     e.preventDefault();
-    if (demoKeyInput.trim().toUpperCase() === PADEL_DEMO_KEY) {
+    if (activeDemo && demoKeyInput.trim().toUpperCase() === DEMO_KEYS[activeDemo]) {
       setDemoUnlocked(true);
       setDemoKeyInput('');
     }
   };
 
-  if (showPadelDemo) {
+  if (activeDemo) {
+    const demoTitle = activeDemo === 'padel' ? 'KSM Padel Club' : 'KSM Pedidos WhatsApp';
     return (
       <div className={styles.page}>
         <header className={styles.header}>
           <div className={`${styles.container} ${styles.header__inner}`}>
             <button
               type="button"
-              onClick={closePadelDemo}
+              onClick={closeDemo}
               className={`${styles.button} ${styles['button--secondary']}`}
             >
               ← Volver al Catálogo
@@ -157,10 +177,14 @@ export default function App() {
         <main className={styles.section}>
           <div className={styles.container}>
             {demoUnlocked ? (
-              <PadelDemo />
+              activeDemo === 'padel' ? (
+                <PadelDemo />
+              ) : (
+                <PedidosDemo />
+              )
             ) : (
               <div className={styles.card}>
-                <h2 className={styles.card__title}>Demo Protegida — KSM Padel Club</h2>
+                <h2 className={styles.card__title}>Demo Protegida — {demoTitle}</h2>
                 <p className={styles.card__text}>
                   Ingresa la clave de acceso que te enviamos por WhatsApp para probar la demo.
                 </p>
@@ -176,7 +200,7 @@ export default function App() {
                     Ingresar
                   </button>
                   <a
-                    href={buildWhatsAppLink('KSM Padel Club', 'Solicitar Clave Demo')}
+                    href={buildWhatsAppLink(demoTitle, 'Solicitar Clave Demo')}
                     target="_blank"
                     rel="noreferrer"
                     className={`${styles.button} ${styles['button--secondary']}`}
