@@ -326,22 +326,45 @@ export default function App() {
 
       <main>
         <section id="inicio" className={styles.hero}>
-          <div className={`${styles.container} ${styles.hero__content}`}>
-            <span className={styles.hero__eyebrow}>Web · Android · Windows</span>
-            <h1 className={styles.hero__title}>
-              MicroApps <span className={styles.hero__highlight}>listas para usar</span>
-            </h1>
-            <p className={styles.hero__subtitle}>
-              Herramientas concretas para comercios, clubes y profesionales. Elige la que necesitas
-              y actívala hoy mismo.
-            </p>
-            <div className={styles.hero__actions}>
-              <a href="#catalogo" className={`${styles.button} ${styles['button--primary']}`}>
-                Ver Apps Disponibles
-              </a>
-              <a href="#a-medida" className={`${styles.button} ${styles['button--secondary']}`}>
-                Quiero una a medida
-              </a>
+          <div className={`${styles.container} ${styles.hero__grid}`}>
+            <div className={styles.hero__content}>
+              <span className={styles.hero__eyebrow}>Web · Android · Windows</span>
+              <h1 className={styles.hero__title}>
+                MicroApps <span className={styles.hero__highlight}>listas para usar</span>
+              </h1>
+              <p className={styles.hero__subtitle}>
+                Herramientas concretas para comercios, clubes y profesionales. Elige la que
+                necesitas y actívala hoy mismo.
+              </p>
+              <div className={styles.hero__actions}>
+                <a href="#catalogo" className={`${styles.button} ${styles['button--primary']}`}>
+                  Ver Apps Disponibles
+                </a>
+                <a href="#a-medida" className={`${styles.button} ${styles['button--secondary']}`}>
+                  Quiero una a medida
+                </a>
+              </div>
+            </div>
+
+            <div className={styles['phone-wrap']} aria-hidden="true">
+              <div className={styles.phone}>
+                <div className={styles.phone__notch} />
+                <div className={styles.phone__screen}>
+                  <div className={styles['phone__app-header']}>
+                    <span>KSM Padel Club</span>
+                    <span className={styles.phone__pill}>En vivo</span>
+                  </div>
+                  <div className={styles.phone__slots}>
+                    <div className={styles.phone__slot}>C1 · 18:30</div>
+                    <div className={`${styles.phone__slot} ${styles['phone__slot--busy']}`}>
+                      C1 · 20:00
+                    </div>
+                    <div className={styles.phone__slot}>C2 · 18:30</div>
+                    <div className={styles.phone__slot}>C2 · 20:00</div>
+                  </div>
+                  <div className={styles.phone__cta}>Reservar por WhatsApp</div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
