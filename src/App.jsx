@@ -3,6 +3,7 @@ import styles from './App.module.css';
 import PadelDemo from './PadelDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
+const PADEL_DEMO_KEY = 'KSM-PADEL-2026';
 
 const MICROAPPS = [
   {
@@ -107,6 +108,8 @@ export default function App() {
   const [showPadelDemo, setShowPadelDemo] = useState(() => {
     return new URLSearchParams(window.location.search).get('demo') === 'padel';
   });
+  const [demoKeyInput, setDemoKeyInput] = useState('');
+  const [demoUnlocked, setDemoUnlocked] = useState(false);
 
   useEffect(() => {
     const onPopState = () => {
@@ -128,6 +131,14 @@ export default function App() {
     window.scrollTo(0, 0);
   };
 
+  const unlockDemo = (e) => {
+    e.preventDefault();
+    if (demoKeyInput.trim().toUpperCase() === PADEL_DEMO_KEY) {
+      setDemoUnlocked(true);
+      setDemoKeyInput('');
+    }
+  };
+
   if (showPadelDemo) {
     return (
       <div className={styles.page}>
@@ -140,12 +151,41 @@ export default function App() {
             >
               ← Volver al Catálogo
             </button>
-            <span className={styles.header__badge}>Demo KSM Padel Club</span>
+            <span className={styles.header__badge}>Acceso con Clave KSM</span>
           </div>
         </header>
         <main className={styles.section}>
           <div className={styles.container}>
-            <PadelDemo />
+            {demoUnlocked ? (
+              <PadelDemo />
+            ) : (
+              <div className={styles.card}>
+                <h2 className={styles.card__title}>Demo Protegida — KSM Padel Club</h2>
+                <p className={styles.card__text}>
+                  Ingresa la clave de acceso que te enviamos por WhatsApp para probar la demo.
+                </p>
+                <form onSubmit={unlockDemo} className={styles.hero__actions}>
+                  <input
+                    type="password"
+                    placeholder="Clave de acceso KSM"
+                    value={demoKeyInput}
+                    onChange={(e) => setDemoKeyInput(e.target.value)}
+                    className={styles.button}
+                  />
+                  <button type="submit" className={`${styles.button} ${styles['button--primary']}`}>
+                    Ingresar
+                  </button>
+                  <a
+                    href={buildWhatsAppLink('KSM Padel Club', 'Solicitar Clave Demo')}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${styles.button} ${styles['button--secondary']}`}
+                  >
+                    Pedir Clave por WhatsApp
+                  </a>
+                </form>
+              </div>
+            )}
           </div>
         </main>
       </div>
@@ -260,44 +300,15 @@ export default function App() {
 
                   <div className={styles.hero__actions}>
                     <a
-                      href={buildWhatsAppLink(app.name, app.version)}
+                      href={buildWhatsAppLink(app.name, 'Solicitar Clave / Licencia')}
                       target="_blank"
                       rel="noreferrer"
                       className={`${styles.button} ${
                         app.highlighted ? styles['button--primary'] : styles['button--secondary']
                       }`}
                     >
-                      Adquirir Licencia
+                      Solicitar Demo / Licencia
                     </a>
-                    {app.id === 'ksm-padel' && (
-                      <button
-                        type="button"
-                        onClick={openPadelDemo}
-                        className={`${styles.button} ${styles['button--secondary']}`}
-                      >
-                        Ver Demo en Vivo
-                      </button>
-                    )}
-                    {app.demoUrl && (
-                      <a
-                        href={app.demoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`${styles.button} ${styles['button--secondary']}`}
-                      >
-                        Abrir Versión Web
-                      </a>
-                    )}
-                    {app.releaseUrl && (
-                      <a
-                        href={app.releaseUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`${styles.button} ${styles['button--secondary']}`}
-                      >
-                        Descargar
-                      </a>
-                    )}
                   </div>
                 </article>
               ))}
