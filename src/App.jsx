@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import styles from './App.module.css';
+import PadelDemo from './PadelDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
 
@@ -106,6 +107,9 @@ export default function App() {
           <nav className={styles.header__nav}>
             <a href="#catalogo" className={styles.header__link}>
               Catálogo
+            </a>
+            <a href="#padel-demo" className={styles.header__link}>
+              Demo Pádel
             </a>
             <a href="#a-medida" className={styles.header__link}>
               A Medida
@@ -231,7 +235,13 @@ export default function App() {
           </div>
         </section>
 
-        <section id="desktop-exe" className={styles.section}>
+        <section id="padel-demo" className={styles.section}>
+          <div className={styles.container}>
+            <PadelDemo />
+          </div>
+        </section>
+
+        <section id="desktop-exe" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
               <span className={styles.hero__eyebrow}>Plan Especial Desktop (.EXE)</span>
