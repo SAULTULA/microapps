@@ -5,7 +5,6 @@ const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_PIN = '1234';
 const COURT_PRICE = 24000;
 
-const COURTS = ['Cancha 1', 'Cancha 2', 'Cancha 3', 'Cancha 4'];
 const HOURS = [
   '08:00',
   '09:30',
@@ -53,6 +52,9 @@ export default function PadelDemo() {
   const [view, setView] = useState('player'); // 'player' | 'admin'
   const [pinInput, setPinInput] = useState('');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
+
+  const [courtCount, setCourtCount] = useState(4);
+  const courts = Array.from({ length: courtCount }, (_, i) => `Cancha ${i + 1}`);
 
   const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
   const [newPlayerName, setNewPlayerName] = useState('Carlos T.');
@@ -154,8 +156,11 @@ export default function PadelDemo() {
   };
 
   // Cálculos reales para Resumen del Día
-  const totalSlots = COURTS.length * HOURS.length;
-  const bookingEntries = Object.entries(bookings);
+  const totalSlots = courts.length * HOURS.length;
+  const bookingEntries = Object.entries(bookings).filter(([key]) => {
+    const [court] = key.split('-');
+    return courts.includes(court);
+  });
   const occupancyPct = Math.round((bookingEntries.length / totalSlots) * 100);
 
   const courtIncome = bookingEntries.reduce((acc, [, b]) => {
@@ -273,6 +278,17 @@ export default function PadelDemo() {
           {view === 'admin' && (
             <div className={styles['form-row']}>
               <input
+                type="number"
+                min={1}
+                max={12}
+                value={courtCount}
+                onChange={(e) =>
+                  setCourtCount(Math.max(1, Math.min(12, Number(e.target.value) || 1)))
+                }
+                className={styles.input}
+                aria-label="Cantidad de canchas"
+              />
+              <input
                 type="text"
                 placeholder="Nombre para nuevas reservas (ej: Carlos T.)"
                 value={newPlayerName}
@@ -287,7 +303,7 @@ export default function PadelDemo() {
               <thead>
                 <tr>
                   <th>Hora</th>
-                  {COURTS.map((court) => (
+                  {courts.map((court) => (
                     <th key={court}>{court}</th>
                   ))}
                 </tr>
@@ -296,7 +312,7 @@ export default function PadelDemo() {
                 {HOURS.map((hour) => (
                   <tr key={hour}>
                     <td className={styles['court-table__hour']}>{hour}</td>
-                    {COURTS.map((court) => {
+                    {courts.map((court) => {
                       const key = `${court}-${hour}`;
                       const booking = bookings[key];
                       const statusClass = booking ? styles[`cell-btn--${booking.status}`] : '';
