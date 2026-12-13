@@ -273,6 +273,13 @@ export default function App() {
                 </button>
               </form>
               {demoError && <p className={styles.card__text}>{demoError}</p>}
+              <button
+                type="button"
+                onClick={closeDemo}
+                className={`${styles.button} ${styles['button--secondary']}`}
+              >
+                ← Volver al Inicio
+              </button>
             </div>
           </div>
         )}
