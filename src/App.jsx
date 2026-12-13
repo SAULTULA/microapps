@@ -213,7 +213,7 @@ export default function App() {
                         rel="noreferrer"
                         className={`${styles.button} ${styles['button--secondary']}`}
                       >
-                        Abrir Web
+                        Abrir Versión Web
                       </a>
                     )}
                     <a
@@ -321,10 +321,10 @@ export default function App() {
                 </p>
               </article>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Medios de pago?</h3>
+                <h3 className={styles.card__title}>¿Cómo abono y recibo el acceso?</h3>
                 <p className={styles.card__text}>
-                  Puedes abonar por MercadoPago (alias saul.tula.mp) o PayPal
-                  (saultula.st@gmail.com).
+                  Escríbenos por WhatsApp, te pasamos los datos de pago de forma privada y activamos
+                  tu licencia al instante.
                 </p>
               </article>
               <article className={styles.card}>
