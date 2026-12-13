@@ -327,15 +327,13 @@ export default function App() {
       <main>
         <section id="inicio" className={styles.hero}>
           <div className={`${styles.container} ${styles.hero__content}`}>
-            <span className={styles.hero__eyebrow}>
-              Apps Reales · Sistema de Licencias KSM · Entrega Inmediata
-            </span>
+            <span className={styles.hero__eyebrow}>Web · Android · Windows</span>
             <h1 className={styles.hero__title}>
-              MicroApps listas para <span className={styles.hero__highlight}>impulsar tu negocio</span>
+              MicroApps <span className={styles.hero__highlight}>listas para usar</span>
             </h1>
             <p className={styles.hero__subtitle}>
-              Herramientas ligeras, rápidas y enfocadas en resolver problemas reales en Web, Android y
-              Windows. Adquiere tu licencia KSM y úsala hoy mismo.
+              Herramientas concretas para comercios, clubes y profesionales. Elige la que necesitas
+              y actívala hoy mismo.
             </p>
             <div className={styles.hero__actions}>
               <a href="#catalogo" className={`${styles.button} ${styles['button--primary']}`}>
@@ -351,10 +349,9 @@ export default function App() {
         <section id="catalogo" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>Catálogo Oficial KSM</h2>
+              <h2 className={styles.section__title}>Catálogo KSM</h2>
               <p className={styles.section__description}>
-                Todas nuestras aplicaciones cuentan con activación mediante el Sistema de Licencias
-                KSM.
+                Cada app incluye acceso de prueba y activación con clave KSM.
               </p>
 
               <div className={styles.hero__actions}>
@@ -472,10 +469,10 @@ export default function App() {
         <section id="a-medida" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>¿Necesitas una MicroApp para tu negocio?</h2>
+              <h2 className={styles.section__title}>¿Necesitas una app a medida?</h2>
               <p className={styles.section__description}>
-                Si tienes un problema específico en tu oficio o empresa (como turnos para canchas de
-                pádel, presupuestos o control de caja), la diseñamos con Sistema de Licencias KSM.
+                Si tienes un problema puntual en tu oficio o local, armamos la herramienta y te la
+                entregamos lista para usar.
               </p>
               <div className={styles.hero__actions}>
                 <a
