@@ -9,6 +9,39 @@ const DEMO_KEYS = {
   pedidos: 'KSM-PEDIDOS-2026',
 };
 
+const APP_PREVIEWS = {
+  'ksm-padel': {
+    title: 'Turnero',
+    tag: 'En vivo',
+    line1: 'C1 · 18:30  ✓ Libre',
+    line2: 'C2 · 20:00  ✓ Libre',
+  },
+  'ksm-pedidos': {
+    title: 'Menú',
+    tag: 'Abierto',
+    line1: '🍔 Doble Cheese  $9.500',
+    line2: '🚚 Enviar por WhatsApp',
+  },
+  'ksm-soberana': {
+    title: 'Caja POS',
+    tag: 'Offline',
+    line1: 'Ventas hoy: $148.500',
+    line2: 'Stock: 124 productos',
+  },
+  'ksm-presupuestos': {
+    title: 'Cotizador',
+    tag: 'PNG',
+    line1: 'Presupuesto #108',
+    line2: 'Total: $45.000 · Enviar',
+  },
+  'ksm-focus': {
+    title: 'Pomodoro',
+    tag: 'Activo',
+    line1: '⏱️ 25:00 Enfoque',
+    line2: '✓ 4 sesiones hoy',
+  },
+};
+
 const MICROAPPS = [
   {
     id: 'ksm-padel',
@@ -410,6 +443,25 @@ export default function App() {
                   key={app.id}
                   className={`${styles.card} ${app.highlighted ? styles['card--highlighted'] : ''}`}
                 >
+                  {APP_PREVIEWS[app.id] && (
+                    <div className={styles['mini-phone']} aria-hidden="true">
+                      <div className={styles['mini-phone__bar']} />
+                      <div className={styles['mini-phone__screen']}>
+                        <div className={styles['mini-phone__top']}>
+                          <span>{APP_PREVIEWS[app.id].title}</span>
+                          <span className={styles['mini-phone__tag']}>
+                            {APP_PREVIEWS[app.id].tag}
+                          </span>
+                        </div>
+                        <div className={styles['mini-phone__row']}>
+                          {APP_PREVIEWS[app.id].line1}
+                        </div>
+                        <div className={styles['mini-phone__row']}>
+                          {APP_PREVIEWS[app.id].line2}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                   <span className={styles.hero__eyebrow}>
                     {app.category} · {app.version}
                   </span>
