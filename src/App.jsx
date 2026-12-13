@@ -119,6 +119,26 @@ const DESKTOP_APPS = [
 
 const FILTERS = ['Todas', 'Web / Android'];
 
+function signHwid(hwid, appCode, type) {
+  const raw = `${hwid.toUpperCase()}|${appCode}|${type}|KSM2026`;
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    hash = (hash * 31 + raw.charCodeAt(i)) >>> 0;
+  }
+  return hash.toString(36).toUpperCase().padStart(5, '0').slice(0, 5);
+}
+
+function isValidDemoKey(inputKey, hwid, demoId) {
+  const clean = inputKey.trim().toUpperCase();
+  if (!clean) return false;
+  if (clean === DEMO_KEYS[demoId]) return true;
+
+  const appCode = demoId === 'padel' ? 'KSMPADELCL' : 'KSMPEDIDOS';
+  return ['DEMO1H', 'MES30D', 'FULL'].some(
+    (type) => clean === `KSM-${appCode}-${type}-${signHwid(hwid, appCode, type)}`
+  );
+}
+
 function getOrCreateHwid() {
   try {
     const saved = localStorage.getItem('ksm_hwid_v1');
@@ -146,6 +166,7 @@ export default function App() {
   const [clientName, setClientName] = useState('');
   const [demoKeyInput, setDemoKeyInput] = useState('');
   const [demoUnlocked, setDemoUnlocked] = useState(false);
+  const [demoError, setDemoError] = useState('');
 
   const openDemo = (demoId) => {
     window.history.pushState({}, '', `?demo=${demoId}`);
@@ -173,9 +194,12 @@ export default function App() {
 
   const unlockDemo = (e) => {
     e.preventDefault();
-    if (activeDemo && demoKeyInput.trim().toUpperCase() === DEMO_KEYS[activeDemo]) {
+    if (activeDemo && isValidDemoKey(demoKeyInput, hwid, activeDemo)) {
       setDemoUnlocked(true);
       setDemoKeyInput('');
+      setDemoError('');
+    } else {
+      setDemoError('Código inválido para este HWID. Verifica o solicita uno nuevo.');
     }
   };
 
@@ -248,6 +272,7 @@ export default function App() {
                   Desbloquear App
                 </button>
               </form>
+              {demoError && <p className={styles.card__text}>{demoError}</p>}
             </div>
           </div>
         )}
