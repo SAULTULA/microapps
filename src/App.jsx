@@ -5,89 +5,84 @@ const WHATSAPP_NUMBER = '5491166508379';
 
 const MICROAPPS = [
   {
-    id: 'presupuestos-oficios',
-    name: 'Presupuestos para Oficios',
-    category: 'Pago Único',
-    price: 'USD 27',
-    problem: 'Plomeros, electricistas y técnicos que envían cotizaciones desordenadas por WhatsApp.',
+    id: 'ksm-soberana',
+    name: 'KSM Soberana',
+    category: 'Web / Android',
+    license: 'Licencia KSM · Pago Único / Suscripción',
+    version: 'v1.1.0',
+    problem:
+      'Sistema integral de administración para negocios y comercios: punto de venta, registro de ventas, inventario y precios, libro diario, clientes, tickets e historial con soporte offline.',
     features: [
-      'Genera presupuestos profesionales en 1 minuto',
-      'Listo para enviar por WhatsApp o PDF',
-      'Funciona en celular sin instalar nada',
+      'Funciona offline con sincronización',
+      'Disponible en Android (APK) y Web PWA',
+      'Activación con Sistema de Licencias KSM',
     ],
+    demoUrl: 'https://store.ksmservicios.com.ar/ksm-soberana/',
+    releaseUrl:
+      'https://github.com/SAULTULA/store/releases/download/ksm-soberana-v1.1.0/KSM_Soberana_1.1.0.apk',
     highlighted: true,
   },
   {
-    id: 'costeo-recetas',
-    name: 'Costeo de Recetas (Pastelería)',
-    category: 'Pago Único',
-    price: 'USD 19',
-    problem: 'Pasteleros y emprendedores gastronómicos que fijan precios sin calcular su costo real.',
+    id: 'ksm-presupuestos',
+    name: 'KSM Presupuestos',
+    category: 'Web / Android',
+    license: 'Licencia KSM · Pago Único',
+    version: 'v1.0.0',
+    problem:
+      'Crea presupuestos y recibos profesionales en 1 minuto con cálculo automático de totales y guárdalos como imagen PNG en tu Galería para enviar por WhatsApp.',
     features: [
-      'Desglose exacto por gramos e insumos',
-      'Cálculo automático de margen (1.5x, 2x, 2.5x)',
-      'Actualización rápida de precios',
+      'Cálculo automático de totales',
+      'Exportación directa en PNG para WhatsApp',
+      'Activación con Sistema de Licencias KSM',
     ],
+    demoUrl: 'https://store.ksmservicios.com.ar/ksm-presupuestos/',
+    releaseUrl:
+      'https://github.com/SAULTULA/store/releases/download/ksm-presupuestos-v1.0.0/KSM_Presupuestos_1.0.0.apk',
     highlighted: false,
   },
   {
-    id: 'control-gastos',
-    name: 'Control de Gastos Personales',
-    category: 'Pago Único',
-    price: 'USD 17',
-    problem: 'Personas que llegan justas a fin de mes sin claridad sobre en qué se va su dinero.',
+    id: 'ksm-focus',
+    name: 'KSM Focus',
+    category: 'Web / Android',
+    license: 'Licencia KSM · Pago Único',
+    version: 'v1.0.0',
+    problem:
+      'Domina tu tiempo sin distracciones. Temporizador Pomodoro (Enfoque, Pausa y Descanso) con anillo de progreso, alertas sonoras, contador de sesiones y gestor de tareas diario offline.',
     features: [
-      'Registro diario en 10 segundos',
-      'Resumen visual por categorías',
-      'Privacidad total en tu navegador',
+      'Modo oscuro nativo y alertas sonoras',
+      'Gestor de tareas diario 100% offline',
+      'Activación con Sistema de Licencias KSM',
     ],
-    highlighted: false,
-  },
-  {
-    id: 'turnos-agenda',
-    name: 'Agenda y Turnos Rápidos',
-    category: 'Suscripción',
-    price: 'USD 12 / mes',
-    problem: 'Profesionales y canchas/estudios que pierden tiempo coordinando horarios por chat.',
-    features: [
-      'Link propio para que reserven solos',
-      'Recordatorios listos para WhatsApp',
-      'Panel simple desde el celular',
-    ],
-    highlighted: false,
-  },
-  {
-    id: 'tarifa-hora',
-    name: 'Calculadora de Tarifa por Hora',
-    category: 'Pago Único',
-    price: 'USD 12',
-    problem: 'Freelancers e independientes sin criterio claro para cotizar su tiempo y gastos fijos.',
-    features: [
-      'Calcula tu valor hora mínimo rentable',
-      'Incluye impuestos y días no laborables',
-      'Exporta tu tarifa base al instante',
-    ],
-    highlighted: false,
-  },
-  {
-    id: 'libreta-mascota',
-    name: 'Libreta Digital de Mascota',
-    category: 'Pago Único',
-    price: 'USD 9',
-    problem: 'Dueños que olvidan fechas de vacunación, desparasitación y controles veterinarios.',
-    features: [
-      'Historial de vacunas y peso',
-      'Alertas de próximos controles',
-      'Acceso rápido en cualquier emergencia',
-    ],
+    demoUrl: 'https://store.ksmservicios.com.ar/ksm-focus/',
+    releaseUrl:
+      'https://github.com/SAULTULA/store/releases/download/ksm_focus_1.0.0-release/KSM_Focus_1.0.0.apk',
     highlighted: false,
   },
 ];
 
-const FILTERS = ['Todas', 'Pago Único', 'Suscripción'];
+const DESKTOP_APPS = [
+  {
+    id: 'ksm-downloader',
+    name: 'KSMDownloader',
+    category: 'Windows (.EXE)',
+    license: 'Plan Especial Desktop · Licencia KSM',
+    version: 'v1.0.6',
+    problem:
+      'Descarga videos y audio de YouTube, TikTok, Instagram, Facebook y más plataformas en alta calidad. Versión portable para Windows con yt-dlp y ffmpeg integrados.',
+    features: [
+      'Ejecutable .EXE portable para Windows (no requiere instalación)',
+      'yt-dlp y ffmpeg integrados',
+      'Activación con Sistema de Licencias KSM',
+    ],
+    releaseUrl:
+      'https://github.com/SAULTULA/store/releases/download/ksmdownloader-v1.0.6/KSMDownloader-1.0.6-free-portable.exe',
+  },
+];
 
-function buildWhatsAppLink(appName, price) {
-  const text = `Hola Saul! Me interesa la MicroApp "${appName}" (${price}). ¿Me pasas el acceso o demo?`;
+const FILTERS = ['Todas', 'Web / Android'];
+
+function buildWhatsAppLink(appName, detail) {
+  const text = `Hola Saul! Me interesa adquirir la licencia KSM para "${appName}" (${detail}).`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 }
 
@@ -116,10 +111,10 @@ export default function App() {
               A Medida
             </a>
             <a href="#faq" className={styles.header__link}>
-              Preguntas
+              Licencias
             </a>
             <a
-              href={buildWhatsAppLink('Consulta general', 'Catálogo')}
+              href={buildWhatsAppLink('Consulta general', 'Catálogo KSM')}
               target="_blank"
               rel="noreferrer"
               className={`${styles.button} ${styles['button--primary']}`}
@@ -133,17 +128,19 @@ export default function App() {
       <main>
         <section id="inicio" className={styles.hero}>
           <div className={`${styles.container} ${styles.hero__content}`}>
-            <span className={styles.hero__eyebrow}>Sin descargas · Celular y PC · Entrega inmediata</span>
+            <span className={styles.hero__eyebrow}>
+              Apps Reales · Sistema de Licencias KSM · Entrega Inmediata
+            </span>
             <h1 className={styles.hero__title}>
-              MicroApps listas para <span className={styles.hero__highlight}>resolver tu día</span>
+              MicroApps listas para <span className={styles.hero__highlight}>impulsar tu negocio</span>
             </h1>
             <p className={styles.hero__subtitle}>
-              Herramientas web ligeras, rápidas y enfocadas en un solo problema real. Paga una vez o
-              suscríbete y úsala hoy mismo desde tu navegador.
+              Herramientas ligeras, rápidas y enfocadas en resolver problemas reales en Web, Android y
+              Windows. Adquiere tu licencia KSM y úsala hoy mismo.
             </p>
             <div className={styles.hero__actions}>
               <a href="#catalogo" className={`${styles.button} ${styles['button--primary']}`}>
-                Ver MicroApps Disponibles
+                Ver Apps Disponibles
               </a>
               <a href="#a-medida" className={`${styles.button} ${styles['button--secondary']}`}>
                 Quiero una a medida
@@ -155,10 +152,10 @@ export default function App() {
         <section id="catalogo" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>Catálogo de MicroApps</h2>
+              <h2 className={styles.section__title}>Catálogo Oficial KSM</h2>
               <p className={styles.section__description}>
-                Elige la herramienta que necesitas. Acceso inmediato tras el pago por MercadoPago o
-                PayPal.
+                Todas nuestras aplicaciones cuentan con activación mediante el Sistema de Licencias
+                KSM.
               </p>
 
               <div className={styles.hero__actions}>
@@ -177,15 +174,17 @@ export default function App() {
               </div>
             </header>
 
-            <div className={`${styles.grid} ${styles['grid--3']}`}>
+            <div className={`${styles.grid} ${styles['grid--2']}`}>
               {filteredApps.map((app) => (
                 <article
                   key={app.id}
                   className={`${styles.card} ${app.highlighted ? styles['card--highlighted'] : ''}`}
                 >
-                  <span className={styles.hero__eyebrow}>{app.category}</span>
+                  <span className={styles.hero__eyebrow}>
+                    {app.category} · {app.version}
+                  </span>
                   <h3 className={styles.card__title}>{app.name}</h3>
-                  <p className={styles.card__price}>{app.price}</p>
+                  <p className={styles.card__price}>{app.license}</p>
                   <p className={styles.card__text}>{app.problem}</p>
 
                   <ul className={styles.card__list}>
@@ -196,29 +195,102 @@ export default function App() {
                     ))}
                   </ul>
 
-                  <a
-                    href={buildWhatsAppLink(app.name, app.price)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`${styles.button} ${
-                      app.highlighted ? styles['button--primary'] : styles['button--secondary']
-                    }`}
-                  >
-                    Comprar / Pedir Demo
-                  </a>
+                  <div className={styles.hero__actions}>
+                    <a
+                      href={buildWhatsAppLink(app.name, app.version)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${styles.button} ${
+                        app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                      }`}
+                    >
+                      Adquirir Licencia
+                    </a>
+                    {app.demoUrl && (
+                      <a
+                        href={app.demoUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${styles.button} ${styles['button--secondary']}`}
+                      >
+                        Abrir Web
+                      </a>
+                    )}
+                    <a
+                      href={app.releaseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${styles.button} ${styles['button--secondary']}`}
+                    >
+                      Descargar
+                    </a>
+                  </div>
                 </article>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="a-medida" className={styles.section}>
+        <section id="desktop-exe" className={styles.section}>
+          <div className={styles.container}>
+            <header className={styles.section__header}>
+              <span className={styles.hero__eyebrow}>Plan Especial Desktop (.EXE)</span>
+              <h2 className={styles.section__title}>Apps Nativas para Windows</h2>
+              <p className={styles.section__description}>
+                Herramientas ejecutables (.exe) que corren directo en tu PC con máxima potencia, no
+                usables desde navegador web.
+              </p>
+            </header>
+
+            <div className={`${styles.grid} ${styles['grid--2']}`}>
+              {DESKTOP_APPS.map((app) => (
+                <article key={app.id} className={`${styles.card} ${styles['card--highlighted']}`}>
+                  <span className={styles.hero__eyebrow}>
+                    {app.category} · {app.version}
+                  </span>
+                  <h3 className={styles.card__title}>{app.name}</h3>
+                  <p className={styles.card__price}>{app.license}</p>
+                  <p className={styles.card__text}>{app.problem}</p>
+
+                  <ul className={styles.card__list}>
+                    {app.features.map((feat) => (
+                      <li key={feat} className={styles['card__list-item']}>
+                        ✓ {feat}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className={styles.hero__actions}>
+                    <a
+                      href={buildWhatsAppLink(app.name, `Plan Especial Desktop ${app.version}`)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${styles.button} ${styles['button--primary']}`}
+                    >
+                      Adquirir Plan Desktop
+                    </a>
+                    <a
+                      href={app.releaseUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={`${styles.button} ${styles['button--secondary']}`}
+                    >
+                      Descargar .EXE
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section id="a-medida" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
               <h2 className={styles.section__title}>¿Necesitas una MicroApp para tu negocio?</h2>
               <p className={styles.section__description}>
-                Si tienes un problema específico en tu oficio o empresa, la diseñamos y la dejamos
-                funcionando en tu propio link en días.
+                Si tienes un problema específico en tu oficio o empresa (como turnos para canchas de
+                pádel, presupuestos o control de caja), la diseñamos con Sistema de Licencias KSM.
               </p>
               <div className={styles.hero__actions}>
                 <a
@@ -237,29 +309,29 @@ export default function App() {
         <section id="faq" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>Preguntas Frecuentes</h2>
+              <h2 className={styles.section__title}>Sistema de Licencias KSM</h2>
             </header>
 
             <div className={`${styles.grid} ${styles['grid--3']}`}>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Tengo que descargar algo?</h3>
+                <h3 className={styles.card__title}>¿Cómo activo mi app?</h3>
                 <p className={styles.card__text}>
-                  No. Todas las MicroApps funcionan directo en el navegador de tu celular o
-                  computadora.
+                  Descargas la app o abres la versión Web, nos envías tu comprobante y recibes tu
+                  clave serial KSM para activarla al instante.
                 </p>
               </article>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Cómo pago y recibo el acceso?</h3>
+                <h3 className={styles.card__title}>¿Medios de pago?</h3>
                 <p className={styles.card__text}>
-                  Puedes abonar por MercadoPago (alias saul.tula.mp) o PayPal. Apenas confirmas, te
-                  enviamos tu link de acceso.
+                  Puedes abonar por MercadoPago (alias saul.tula.mp) o PayPal
+                  (saultula.st@gmail.com).
                 </p>
               </article>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Pago único o suscripción?</h3>
+                <h3 className={styles.card__title}>¿Actualizaciones incluidas?</h3>
                 <p className={styles.card__text}>
-                  Depende de la herramienta: la mayoría son de pago único de por vida, y las que
-                  requieren servidor tienen suscripción mensual.
+                  Sí, todas las versiones publicadas en GitHub Releases mantienen compatibilidad con
+                  tu licencia KSM activa.
                 </p>
               </article>
             </div>
