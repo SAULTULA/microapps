@@ -379,36 +379,12 @@ export default function App() {
               </div>
             </div>
 
-            <div className={styles['phone-wrap']} aria-hidden="true">
-              <div className={styles['phone-back']} />
-              <div className={styles.phone}>
-                <div className={styles.phone__notch} />
-                <div className={styles.phone__screen}>
-                  <div className={styles['phone__app-header']}>
-                    <span>KSM Padel Club</span>
-                    <span className={styles.phone__pill}>En vivo</span>
-                  </div>
-                  <div className={styles.phone__slots}>
-                    <div className={styles.phone__slot}>C1 · 18:30</div>
-                    <div className={`${styles.phone__slot} ${styles['phone__slot--busy']}`}>
-                      C1 · 20:00
-                    </div>
-                    <div className={styles.phone__slot}>C2 · 18:30</div>
-                    <div className={styles.phone__slot}>C2 · 20:00</div>
-                    <div className={styles.phone__slot}>C3 · 18:30</div>
-                    <div className={styles.phone__slot}>C3 · 21:30</div>
-                  </div>
-                  <div className={styles.phone__cta}>Reservar por WhatsApp</div>
-                </div>
-              </div>
-              <div className={`${styles['phone-float']} ${styles['phone-float--left']}`}>
-                <span>✅</span>
-                <span>Turno confirmado · C1</span>
-              </div>
-              <div className={`${styles['phone-float']} ${styles['phone-float--right']}`}>
-                <span>💰</span>
-                <span>+\$24.000 Caja hoy</span>
-              </div>
+            <div className={styles['phone-wrap']}>
+              <img
+                src="/celular.png"
+                alt="KSM MicroApps en tu celular"
+                className={styles['hero-phone-img']}
+              />
             </div>
           </div>
         </section>
