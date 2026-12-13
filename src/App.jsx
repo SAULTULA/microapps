@@ -1,10 +1,26 @@
 import { useState } from 'react';
 import styles from './App.module.css';
-import PadelDemo from './PadelDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
 
 const MICROAPPS = [
+  {
+    id: 'ksm-padel',
+    name: 'KSM Padel Club',
+    category: 'Web / Android',
+    license: 'Suscripción Mensual · Personalizada por Club',
+    version: 'v1.0.0',
+    problem:
+      'Gestión integral para clubes de pádel: turnero rápido por WhatsApp, tablero "Falta 1", control de caja (turnos + bar/paletas) y torneos americanos.',
+    features: [
+      'Vista Jugador ultra simple + Vista Dueño con PIN',
+      'Se entrega una WebApp propia para cada club',
+      'Activación con Sistema de Licencias KSM',
+    ],
+    demoUrl: null,
+    releaseUrl: null,
+    highlighted: true,
+  },
   {
     id: 'ksm-soberana',
     name: 'KSM Soberana',
@@ -66,17 +82,15 @@ const DESKTOP_APPS = [
     id: 'ksm-downloader',
     name: 'KSMDownloader',
     category: 'Windows (.EXE)',
-    license: 'Plan Especial Desktop · Licencia KSM',
+    license: 'Plan Especial Desktop · Entrega tras el pago',
     version: 'v1.0.6',
     problem:
-      'Descarga videos y audio de YouTube, TikTok, Instagram, Facebook y más plataformas en alta calidad. Versión portable para Windows con yt-dlp y ffmpeg integrados.',
+      'Descarga videos y audio de cualquier fuente (YouTube, TikTok, Instagram, Facebook y más). Incluso puedes pegar la URL de un canal completo de TikTok y descargar sus videos en alta calidad.',
     features: [
-      'Ejecutable .EXE portable para Windows (no requiere instalación)',
-      'yt-dlp y ffmpeg integrados',
-      'Activación con Sistema de Licencias KSM',
+      'Ejecutable .EXE portable para Windows (sin instalación)',
+      'Descarga individual o por canal completo (ej. TikTok)',
+      'Entrega directa del ejecutable al confirmar el pago',
     ],
-    releaseUrl:
-      'https://github.com/SAULTULA/store/releases/download/ksmdownloader-v1.0.6/KSMDownloader-1.0.6-free-portable.exe',
   },
 ];
 
@@ -107,9 +121,6 @@ export default function App() {
           <nav className={styles.header__nav}>
             <a href="#catalogo" className={styles.header__link}>
               Catálogo
-            </a>
-            <a href="#padel-demo" className={styles.header__link}>
-              Demo Pádel
             </a>
             <a href="#a-medida" className={styles.header__link}>
               A Medida
@@ -220,14 +231,16 @@ export default function App() {
                         Abrir Versión Web
                       </a>
                     )}
-                    <a
-                      href={app.releaseUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`${styles.button} ${styles['button--secondary']}`}
-                    >
-                      Descargar
-                    </a>
+                    {app.releaseUrl && (
+                      <a
+                        href={app.releaseUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${styles.button} ${styles['button--secondary']}`}
+                      >
+                        Descargar
+                      </a>
+                    )}
                   </div>
                 </article>
               ))}
@@ -235,13 +248,7 @@ export default function App() {
           </div>
         </section>
 
-        <section id="padel-demo" className={styles.section}>
-          <div className={styles.container}>
-            <PadelDemo />
-          </div>
-        </section>
-
-        <section id="desktop-exe" className={`${styles.section} ${styles['section--alt']}`}>
+        <section id="desktop-exe" className={styles.section}>
           <div className={styles.container}>
             <header className={styles.section__header}>
               <span className={styles.hero__eyebrow}>Plan Especial Desktop (.EXE)</span>
@@ -277,15 +284,7 @@ export default function App() {
                       rel="noreferrer"
                       className={`${styles.button} ${styles['button--primary']}`}
                     >
-                      Adquirir Plan Desktop
-                    </a>
-                    <a
-                      href={app.releaseUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`${styles.button} ${styles['button--secondary']}`}
-                    >
-                      Descargar .EXE
+                      Solicitar por WhatsApp
                     </a>
                   </div>
                 </article>
