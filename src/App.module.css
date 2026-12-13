@@ -147,7 +147,8 @@
   justify-content: center;
   align-items: center;
   position: relative;
-  min-height: 460px;
+  min-height: 480px;
+  perspective: 1100px;
 }
 
 .phone-back {
@@ -157,7 +158,7 @@
   background-color: #0f172a;
   border: 5px solid #334155;
   border-radius: 36px;
-  transform: translate(55px, 14px) rotate(6deg);
+  transform: translate(65px, 18px) rotateY(-16deg) rotate(8deg);
   opacity: 0.75;
 }
 
@@ -170,7 +171,8 @@
   border: 6px solid #1e293b;
   border-radius: 40px;
   padding: 12px;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 50px rgba(56, 189, 248, 0.2);
+  transform: rotateY(-14deg) rotateX(4deg);
+  box-shadow: 24px 30px 70px rgba(0, 0, 0, 0.7), 0 0 50px rgba(56, 189, 248, 0.22);
   display: flex;
   flex-direction: column;
   gap: 10px;
