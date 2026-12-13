@@ -39,6 +39,12 @@
   gap: var(--space-xs);
 }
 
+.header__logo {
+  height: 32px;
+  width: auto;
+  border-radius: 6px;
+}
+
 .header__badge {
   font-size: var(--text-xs);
   font-weight: 600;
@@ -283,6 +289,33 @@
   text-align: center;
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  transition: color var(--transition-fast);
+}
+
+.footer__link:hover {
+  color: var(--color-accent-primary);
+}
+
+.footer__logo {
+  height: 26px;
+  width: auto;
+  border-radius: 4px;
 }
 
 /* Demo Lock Modal */

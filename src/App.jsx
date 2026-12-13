@@ -290,6 +290,7 @@ export default function App() {
       <header className={styles.header}>
         <div className={`${styles.container} ${styles.header__inner}`}>
           <a href="#inicio" className={styles.header__brand}>
+            <img src="/ksm.png" alt="KSM MicroApps" className={styles.header__logo} />
             <span>KSM</span>
             <span className={styles.header__badge}>MicroApps</span>
           </a>
@@ -517,8 +518,18 @@ export default function App() {
       </main>
 
       <footer className={styles.footer}>
-        <div className={styles.container}>
-          <p>© {new Date().getFullYear()} KSM MicroApps — microapps.ksmservicios.com.ar</p>
+        <div className={`${styles.container} ${styles.footer__inner}`}>
+          <a
+            href="https://ksmservicios.com.ar"
+            target="_blank"
+            rel="noreferrer"
+            className={styles.footer__link}
+          >
+            <img src="/ksm.png" alt="KSM Servicios" className={styles.footer__logo} />
+            <span>ksmservicios.com.ar</span>
+          </a>
+          <span>·</span>
+          <span>© {new Date().getFullYear()} KSM MicroApps</span>
         </div>
       </footer>
     </div>
