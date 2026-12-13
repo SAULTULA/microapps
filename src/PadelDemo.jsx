@@ -3,19 +3,50 @@ import styles from './PadelDemo.module.css';
 
 const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_PIN = '1234';
+const COURT_PRICE = 24000;
 
-const INITIAL_SLOTS = [
-  { id: 'c1-18', label: 'C1 · 18:00', busy: false },
-  { id: 'c1-19', label: 'C1 · 19:30', busy: true },
-  { id: 'c1-21', label: 'C1 · 21:00', busy: false },
-  { id: 'c2-18', label: 'C2 · 18:00', busy: false },
-  { id: 'c2-19', label: 'C2 · 19:30', busy: false },
-  { id: 'c2-21', label: 'C2 · 21:00', busy: true },
+const COURTS = ['Cancha 1', 'Cancha 2', 'Cancha 3', 'Cancha 4'];
+const HOURS = [
+  '08:00',
+  '09:30',
+  '11:00',
+  '12:30',
+  '14:00',
+  '15:30',
+  '17:00',
+  '18:30',
+  '20:00',
+  '21:30',
+  '23:00',
 ];
+
+const INITIAL_BOOKINGS = {
+  'Cancha 1-18:30': { player: 'Lucas M.', status: 'pagado', fixed: false },
+  'Cancha 1-20:00': { player: 'Grupo de Juan', status: 'fijo', fixed: true },
+  'Cancha 2-18:30': { player: 'Martín R.', status: 'senado', fixed: false },
+  'Cancha 2-20:00': { player: 'Sofía P.', status: 'reservado', fixed: false },
+  'Cancha 3-21:30': { player: 'Fede G.', status: 'pagado', fixed: false },
+  'Cancha 4-20:00': { player: 'Torneo Club', status: 'fijo', fixed: true },
+};
+
+const STATUS_LABEL = {
+  reservado: 'Sin seña',
+  senado: 'Señado 50%',
+  pagado: 'Pagado 100%',
+  fijo: 'Turno Fijo',
+};
+
+const NEXT_STATUS = {
+  libre: 'reservado',
+  reservado: 'senado',
+  senado: 'pagado',
+  pagado: 'fijo',
+  fijo: 'libre',
+};
 
 const INITIAL_MATCHES = [
   { id: 1, info: 'Hoy 20:00 · Cancha 2 · 5ta · Falta 1' },
-  { id: 2, info: 'Mañana 19:00 · Cancha 1 · 6ta · Faltan 2' },
+  { id: 2, info: 'Mañana 19:30 · Cancha 1 · 6ta · Faltan 2' },
 ];
 
 export default function PadelDemo() {
@@ -23,24 +54,55 @@ export default function PadelDemo() {
   const [pinInput, setPinInput] = useState('');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
 
-  const [slots, setSlots] = useState(INITIAL_SLOTS);
+  const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
+  const [newPlayerName, setNewPlayerName] = useState('Carlos T.');
+
   const [matches, setMatches] = useState(INITIAL_MATCHES);
   const [newMatchText, setNewMatchText] = useState('');
 
-  const [cashItems, setCashItems] = useState([
-    { id: 1, concept: 'Turno Cancha 1 (19:30)', amount: 24000 },
-    { id: 2, concept: 'Alquiler 2 Paletas + Bebidas', amount: 8500 },
+  const [barItems, setBarItems] = useState([
+    { id: 1, concept: 'Alquiler 2 Paletas + Tubo pelotas', amount: 8500, paid: true },
+    { id: 2, concept: '4 Aguas + 2 Gatorade (Cancha 2)', amount: 7200, paid: false },
   ]);
-  const [cashConcept, setCashConcept] = useState('');
-  const [cashAmount, setCashAmount] = useState('');
+  const [barConcept, setBarConcept] = useState('');
+  const [barAmount, setBarAmount] = useState('');
 
-  const [playersText, setPlayersText] = useState('Juan, Pedro, Lucas, Nico');
+  const [playersText, setPlayersText] = useState('Juan, Pedro, Lucas, Nico, Sofi, Agus, Leo, Dani');
   const [rounds, setRounds] = useState([]);
 
-  const reserveSlot = (slot) => {
-    if (slot.busy) return;
-    const msg = `Hola! Quiero reservar el turno *${slot.label}* en PadelApp Demo.`;
+  const reserveSlot = (court, hour) => {
+    const key = `${court}-${hour}`;
+    if (bookings[key]) return;
+    const msg = `Hola! Quiero reservar *${court}* hoy a las *${hour}* en KSM Padel Club.`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
+  const sendReminder = (court, hour, player) => {
+    const msg = `Hola ${player}, te recordamos tu turno hoy a las ${hour} en ${court}.`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+
+  const cycleBooking = (court, hour) => {
+    const key = `${court}-${hour}`;
+    const current = bookings[key];
+    const currentStatus = current ? current.status : 'libre';
+    const next = NEXT_STATUS[currentStatus];
+
+    if (next === 'libre') {
+      const copy = { ...bookings };
+      delete copy[key];
+      setBookings(copy);
+      return;
+    }
+
+    setBookings((prev) => ({
+      ...prev,
+      [key]: {
+        player: current?.player || newPlayerName.trim() || 'Cliente',
+        status: next,
+        fixed: next === 'fijo',
+      },
+    }));
   };
 
   const joinMatch = (info) => {
@@ -55,10 +117,6 @@ export default function PadelDemo() {
     setNewMatchText('');
   };
 
-  const toggleSlotBusy = (id) => {
-    setSlots((prev) => prev.map((s) => (s.id === id ? { ...s, busy: !s.busy } : s)));
-  };
-
   const unlockAdmin = (e) => {
     e.preventDefault();
     if (pinInput === DEMO_PIN) {
@@ -67,13 +125,16 @@ export default function PadelDemo() {
     }
   };
 
-  const addCashItem = (e) => {
+  const addBarItem = (e) => {
     e.preventDefault();
-    const num = Number(cashAmount);
-    if (!cashConcept.trim() || !num) return;
-    setCashItems((prev) => [{ id: Date.now(), concept: cashConcept.trim(), amount: num }, ...prev]);
-    setCashConcept('');
-    setCashAmount('');
+    const num = Number(barAmount);
+    if (!barConcept.trim() || !num) return;
+    setBarItems((prev) => [
+      { id: Date.now(), concept: barConcept.trim(), amount: num, paid: true },
+      ...prev,
+    ]);
+    setBarConcept('');
+    setBarAmount('');
   };
 
   const generateAmericano = () => {
@@ -92,14 +153,34 @@ export default function PadelDemo() {
     setRounds(pairs);
   };
 
-  const totalCash = cashItems.reduce((acc, item) => acc + item.amount, 0);
+  // Cálculos reales para Resumen del Día
+  const totalSlots = COURTS.length * HOURS.length;
+  const bookingEntries = Object.entries(bookings);
+  const occupancyPct = Math.round((bookingEntries.length / totalSlots) * 100);
+
+  const courtIncome = bookingEntries.reduce((acc, [, b]) => {
+    if (b.status === 'pagado' || b.status === 'fijo') return acc + COURT_PRICE;
+    if (b.status === 'senado') return acc + COURT_PRICE * 0.5;
+    return acc;
+  }, 0);
+
+  const courtDebt = bookingEntries.reduce((acc, [, b]) => {
+    if (b.status === 'reservado') return acc + COURT_PRICE;
+    if (b.status === 'senado') return acc + COURT_PRICE * 0.5;
+    return acc;
+  }, 0);
+
+  const barIncome = barItems.filter((i) => i.paid).reduce((acc, i) => acc + i.amount, 0);
+  const barDebt = barItems.filter((i) => !i.paid).reduce((acc, i) => acc + i.amount, 0);
 
   return (
     <div className={styles.padel}>
       <div className={styles.padel__header}>
         <div className={styles['padel__title-group']}>
-          <span className={styles.padel__badge}>Demo Interactiva · Cada club recibe su propia WebApp</span>
-          <h3 className={styles.padel__title}>KSM Padel Club</h3>
+          <span className={styles.padel__badge}>
+            Demo Interactiva · Cada club recibe su propia WebApp
+          </span>
+          <h3 className={styles.padel__title}>KSM Padel Club — Grilla Multi-Cancha</h3>
         </div>
 
         <div className={styles.padel__tabs}>
@@ -120,61 +201,37 @@ export default function PadelDemo() {
         </div>
       </div>
 
-      {view === 'player' ? (
-        <div className={styles.padel__grid}>
-          <div className={styles.box}>
-            <h4 className={styles.box__title}>1. Turnero Rápido</h4>
-            <p className={styles.box__subtitle}>
-              Toca un horario libre para reservar directo por WhatsApp.
-            </p>
-            <div className={styles.slots}>
-              {slots.map((slot) => (
-                <button
-                  key={slot.id}
-                  type="button"
-                  disabled={slot.busy}
-                  onClick={() => reserveSlot(slot)}
-                  className={`${styles.slot} ${slot.busy ? styles['slot--busy'] : ''}`}
-                >
-                  {slot.label}
-                </button>
-              ))}
-            </div>
+      {view === 'admin' && adminUnlocked && (
+        <div className={styles.kpis}>
+          <div className={styles.kpi}>
+            <span className={styles.kpi__label}>Ingresos Canchas (Hoy)</span>
+            <strong className={`${styles.kpi__value} ${styles['kpi__value--accent']}`}>
+              \${courtIncome.toLocaleString('es-AR')}
+            </strong>
           </div>
-
-          <div className={styles.box}>
-            <h4 className={styles.box__title}>2. Tablero &ldquo;Falta 1&rdquo;</h4>
-            <p className={styles.box__subtitle}>Súmate a un partido abierto o publica el tuyo.</p>
-            <div className={styles['match-list']}>
-              {matches.map((m) => (
-                <div key={m.id} className={styles['match-item']}>
-                  <span>{m.info}</span>
-                  <button type="button" onClick={() => joinMatch(m.info)} className={styles.btn}>
-                    Me sumo
-                  </button>
-                </div>
-              ))}
-            </div>
-            <form onSubmit={addMatch} className={styles['form-row']}>
-              <input
-                type="text"
-                placeholder="Ej: Hoy 21hs · C1 · 6ta · Falta 1"
-                value={newMatchText}
-                onChange={(e) => setNewMatchText(e.target.value)}
-                className={styles.input}
-              />
-              <button type="submit" className={styles.btn}>
-                Publicar
-              </button>
-            </form>
+          <div className={styles.kpi}>
+            <span className={styles.kpi__label}>Ingresos Bar / Paletas</span>
+            <strong className={styles.kpi__value}>\${barIncome.toLocaleString('es-AR')}</strong>
+          </div>
+          <div className={styles.kpi}>
+            <span className={styles.kpi__label}>Por Cobrar (Señas/Deudas)</span>
+            <strong className={styles.kpi__value}>
+              \${(courtDebt + barDebt).toLocaleString('es-AR')}
+            </strong>
+          </div>
+          <div className={styles.kpi}>
+            <span className={styles.kpi__label}>Ocupación del Club</span>
+            <strong className={styles.kpi__value}>{occupancyPct}%</strong>
           </div>
         </div>
-      ) : !adminUnlocked ? (
+      )}
+
+      {view === 'admin' && !adminUnlocked ? (
         <div className={styles.box}>
           <h4 className={styles.box__title}>Acceso Administrador del Club</h4>
           <p className={styles.box__subtitle}>
-            Ingresa el PIN de demostración (<strong>1234</strong>) para gestionar turnos, caja y
-            torneos.
+            Ingresa el PIN de demostración (<strong>1234</strong>) para gestionar la grilla
+            multi-cancha, señas, turnos fijos, caja y torneos.
           </p>
           <form onSubmit={unlockAdmin} className={styles['form-row']}>
             <input
@@ -190,83 +247,213 @@ export default function PadelDemo() {
           </form>
         </div>
       ) : (
-        <div className={styles.padel__grid}>
-          <div className={styles.box}>
-            <h4 className={styles.box__title}>Gestión de Turnos</h4>
-            <p className={styles.box__subtitle}>Toca un horario para marcarlo ocupado o libre.</p>
-            <div className={styles.slots}>
-              {slots.map((slot) => (
-                <button
-                  key={slot.id}
-                  type="button"
-                  onClick={() => toggleSlotBusy(slot.id)}
-                  className={`${styles.slot} ${slot.busy ? styles['slot--busy'] : ''}`}
-                >
-                  {slot.label}
-                </button>
-              ))}
-            </div>
+        <>
+          <div className={styles.legend}>
+            <span className={styles.legend__item}>
+              <span className={`${styles.legend__dot} ${styles['legend__dot--libre']}`} /> Libre
+            </span>
+            <span className={styles.legend__item}>
+              <span className={`${styles.legend__dot} ${styles['legend__dot--reservado']}`} />{' '}
+              Reservado (sin seña)
+            </span>
+            <span className={styles.legend__item}>
+              <span className={`${styles.legend__dot} ${styles['legend__dot--senado']}`} /> Señado
+              (50%)
+            </span>
+            <span className={styles.legend__item}>
+              <span className={`${styles.legend__dot} ${styles['legend__dot--pagado']}`} /> Pagado
+              (100%)
+            </span>
+            <span className={styles.legend__item}>
+              <span className={`${styles.legend__dot} ${styles['legend__dot--fijo']}`} /> Turno Fijo
+              (Semanal)
+            </span>
           </div>
 
-          <div className={styles.box}>
-            <h4 className={styles.box__title}>Caja Rápida (Turnos + Bar)</h4>
-            <p className={styles.total}>Total del día: \${totalCash.toLocaleString('es-AR')}</p>
-            <form onSubmit={addCashItem} className={styles['form-row']}>
-              <input
-                type="text"
-                placeholder="Concepto (ej: Cancha + 2 aguas)"
-                value={cashConcept}
-                onChange={(e) => setCashConcept(e.target.value)}
-                className={styles.input}
-              />
-              <input
-                type="number"
-                placeholder="Monto"
-                value={cashAmount}
-                onChange={(e) => setCashAmount(e.target.value)}
-                className={styles.input}
-              />
-              <button type="submit" className={styles.btn}>
-                Registrar
-              </button>
-            </form>
-            <div className={styles['match-list']}>
-              {cashItems.slice(0, 3).map((item) => (
-                <div key={item.id} className={styles['match-item']}>
-                  <span>{item.concept}</span>
-                  <strong>\${item.amount.toLocaleString('es-AR')}</strong>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.box}>
-            <h4 className={styles.box__title}>Torneo Americano</h4>
-            <p className={styles.box__subtitle}>
-              Ingresa al menos 4 jugadores separados por coma para armar cruces.
-            </p>
+          {view === 'admin' && (
             <div className={styles['form-row']}>
               <input
                 type="text"
-                value={playersText}
-                onChange={(e) => setPlayersText(e.target.value)}
+                placeholder="Nombre para nuevas reservas (ej: Carlos T.)"
+                value={newPlayerName}
+                onChange={(e) => setNewPlayerName(e.target.value)}
                 className={styles.input}
               />
-              <button type="button" onClick={generateAmericano} className={styles.btn}>
-                Armar Cruces
-              </button>
             </div>
-            {rounds.length > 0 && (
-              <div className={styles['match-list']}>
-                {rounds.map((r) => (
-                  <div key={r} className={styles['match-item']}>
-                    <span>{r}</span>
+          )}
+
+          <div className={styles['grid-wrap']}>
+            <table className={styles['court-table']}>
+              <thead>
+                <tr>
+                  <th>Hora</th>
+                  {COURTS.map((court) => (
+                    <th key={court}>{court}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {HOURS.map((hour) => (
+                  <tr key={hour}>
+                    <td className={styles['court-table__hour']}>{hour}</td>
+                    {COURTS.map((court) => {
+                      const key = `${court}-${hour}`;
+                      const booking = bookings[key];
+                      const statusClass = booking ? styles[`cell-btn--${booking.status}`] : '';
+
+                      return (
+                        <td key={key}>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              view === 'admin' ? cycleBooking(court, hour) : reserveSlot(court, hour)
+                            }
+                            className={`${styles['cell-btn']} ${statusClass}`}
+                          >
+                            {booking ? (
+                              <>
+                                <span className={styles['cell-btn__name']}>{booking.player}</span>
+                                <span className={styles['cell-btn__meta']}>
+                                  {STATUS_LABEL[booking.status]}
+                                </span>
+                              </>
+                            ) : (
+                              <span>Libre</span>
+                            )}
+                          </button>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {view === 'player' ? (
+            <div className={styles.box}>
+              <h4 className={styles.box__title}>Tablero &ldquo;Falta 1&rdquo;</h4>
+              <p className={styles.box__subtitle}>Súmate a un partido abierto o publica el tuyo.</p>
+              <div className={styles.list}>
+                {matches.map((m) => (
+                  <div key={m.id} className={styles['list-item']}>
+                    <span>{m.info}</span>
+                    <button type="button" onClick={() => joinMatch(m.info)} className={styles.btn}>
+                      Me sumo
+                    </button>
                   </div>
                 ))}
               </div>
-            )}
-          </div>
-        </div>
+              <form onSubmit={addMatch} className={styles['form-row']}>
+                <input
+                  type="text"
+                  placeholder="Ej: Hoy 21hs · C1 · 6ta · Falta 1"
+                  value={newMatchText}
+                  onChange={(e) => setNewMatchText(e.target.value)}
+                  className={styles.input}
+                />
+                <button type="submit" className={styles.btn}>
+                  Publicar
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className={styles.padel__grid}>
+              <div className={styles.box}>
+                <h4 className={styles.box__title}>Reservas, Señas y Recordatorios</h4>
+                <p className={styles.box__subtitle}>
+                  Envía recordatorios por WhatsApp en 1 clic a cada jugador.
+                </p>
+                <div className={styles.list}>
+                  {bookingEntries.map(([key, b]) => {
+                    const [court, hour] = key.split('-');
+                    return (
+                      <div key={key} className={styles['list-item']}>
+                        <div className={styles['list-item__info']}>
+                          <strong>
+                            {b.player} ({court} · {hour})
+                          </strong>
+                          <span>
+                            {STATUS_LABEL[b.status]} {b.fixed ? '· Abono semanal' : ''}
+                          </span>
+                        </div>
+                        <div className={styles['list-item__actions']}>
+                          <button
+                            type="button"
+                            onClick={() => sendReminder(court, hour, b.player)}
+                            className={`${styles.btn} ${styles['btn--wa']}`}
+                          >
+                            Recordar WhatsApp
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className={styles.box}>
+                <h4 className={styles.box__title}>Bar / Alquiler de Paletas</h4>
+                <form onSubmit={addBarItem} className={styles['form-row']}>
+                  <input
+                    type="text"
+                    placeholder="Concepto (ej: 2 Aguas + Paleta)"
+                    value={barConcept}
+                    onChange={(e) => setBarConcept(e.target.value)}
+                    className={styles.input}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Monto"
+                    value={barAmount}
+                    onChange={(e) => setBarAmount(e.target.value)}
+                    className={styles.input}
+                  />
+                  <button type="submit" className={styles.btn}>
+                    Registrar
+                  </button>
+                </form>
+                <div className={styles.list}>
+                  {barItems.map((item) => (
+                    <div key={item.id} className={styles['list-item']}>
+                      <span>
+                        {item.concept} {!item.paid ? '(Debe)' : ''}
+                      </span>
+                      <strong>\${item.amount.toLocaleString('es-AR')}</strong>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className={styles.box}>
+                <h4 className={styles.box__title}>Torneo Americano</h4>
+                <p className={styles.box__subtitle}>
+                  Ingresa al menos 4 jugadores separados por coma para armar cruces.
+                </p>
+                <div className={styles['form-row']}>
+                  <input
+                    type="text"
+                    value={playersText}
+                    onChange={(e) => setPlayersText(e.target.value)}
+                    className={styles.input}
+                  />
+                  <button type="button" onClick={generateAmericano} className={styles.btn}>
+                    Armar Cruces
+                  </button>
+                </div>
+                {rounds.length > 0 && (
+                  <div className={styles.list}>
+                    {rounds.map((r) => (
+                      <div key={r} className={styles['list-item']}>
+                        <span>{r}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </>
       )}
     </div>
   );
