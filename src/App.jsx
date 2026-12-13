@@ -184,7 +184,7 @@ export default function App() {
                     {app.category} · {app.version}
                   </span>
                   <h3 className={styles.card__title}>{app.name}</h3>
-                  <p className={styles.card__price}>{app.license}</p>
+                  <p className={styles.card__license}>{app.license}</p>
                   <p className={styles.card__text}>{app.problem}</p>
 
                   <ul className={styles.card__list}>
@@ -249,7 +249,7 @@ export default function App() {
                     {app.category} · {app.version}
                   </span>
                   <h3 className={styles.card__title}>{app.name}</h3>
-                  <p className={styles.card__price}>{app.license}</p>
+                  <p className={styles.card__license}>{app.license}</p>
                   <p className={styles.card__text}>{app.problem}</p>
 
                   <ul className={styles.card__list}>

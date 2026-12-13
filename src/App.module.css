@@ -231,8 +231,15 @@
 
 .card__title {
   font-family: var(--font-display);
-  font-size: var(--text-lg);
-  font-weight: 700;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.card__license {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-accent-primary);
 }
 
 .card__text {
