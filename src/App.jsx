@@ -119,6 +119,18 @@ const DESKTOP_APPS = [
 
 const FILTERS = ['Todas', 'Web / Android'];
 
+function getOrCreateHwid() {
+  try {
+    const saved = localStorage.getItem('ksm_hwid_v1');
+    if (saved) return saved;
+    const created = 'KSM-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+    localStorage.setItem('ksm_hwid_v1', created);
+    return created;
+  } catch {
+    return 'KSM-DEMO01';
+  }
+}
+
 function buildWhatsAppLink(appName, detail) {
   const text = `Hola Saul! Me interesa adquirir la licencia KSM para "${appName}" (${detail}).`;
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -130,8 +142,17 @@ export default function App() {
     const d = new URLSearchParams(window.location.search).get('demo');
     return d === 'padel' || d === 'pedidos' ? d : null;
   });
+  const [hwid] = useState(() => getOrCreateHwid());
+  const [clientName, setClientName] = useState('');
   const [demoKeyInput, setDemoKeyInput] = useState('');
   const [demoUnlocked, setDemoUnlocked] = useState(false);
+
+  const openDemo = (demoId) => {
+    window.history.pushState({}, '', `?demo=${demoId}`);
+    setActiveDemo(demoId);
+    setDemoUnlocked(false);
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
     const onPopState = () => {
@@ -160,6 +181,9 @@ export default function App() {
 
   if (activeDemo) {
     const demoTitle = activeDemo === 'padel' ? 'KSM Padel Club' : 'KSM Pedidos WhatsApp';
+    const requestText = `Hola Saul! Solicito clave de demo para *${demoTitle}*.\nNombre: ${clientName.trim() || 'Sin nombre'}\nHWID: ${hwid}`;
+    const requestWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(requestText)}`;
+
     return (
       <div className={styles.page}>
         <header className={styles.header}>
@@ -171,47 +195,62 @@ export default function App() {
             >
               ← Volver al Catálogo
             </button>
-            <span className={styles.header__badge}>Acceso con Clave KSM</span>
+            <span className={styles.header__badge}>
+              {demoUnlocked ? 'Demo Desbloqueada' : 'Acceso con Clave KSM'}
+            </span>
           </div>
         </header>
+
         <main className={styles.section}>
           <div className={styles.container}>
-            {demoUnlocked ? (
-              activeDemo === 'padel' ? (
-                <PadelDemo />
-              ) : (
-                <PedidosDemo />
-              )
-            ) : (
-              <div className={styles.card}>
-                <h2 className={styles.card__title}>Demo Protegida — {demoTitle}</h2>
-                <p className={styles.card__text}>
-                  Ingresa la clave de acceso que te enviamos por WhatsApp para probar la demo.
-                </p>
-                <form onSubmit={unlockDemo} className={styles.hero__actions}>
-                  <input
-                    type="password"
-                    placeholder="Clave de acceso KSM"
-                    value={demoKeyInput}
-                    onChange={(e) => setDemoKeyInput(e.target.value)}
-                    className={styles.button}
-                  />
-                  <button type="submit" className={`${styles.button} ${styles['button--primary']}`}>
-                    Ingresar
-                  </button>
-                  <a
-                    href={buildWhatsAppLink(demoTitle, 'Solicitar Clave Demo')}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={`${styles.button} ${styles['button--secondary']}`}
-                  >
-                    Pedir Clave por WhatsApp
-                  </a>
-                </form>
-              </div>
-            )}
+            <div className={`${styles['demo-shell']} ${!demoUnlocked ? styles['demo-shell--locked'] : ''}`}>
+              {activeDemo === 'padel' ? <PadelDemo /> : <PedidosDemo />}
+            </div>
           </div>
         </main>
+
+        {!demoUnlocked && (
+          <div className={styles['modal-overlay']}>
+            <div className={styles.modal}>
+              <h2 className={styles.card__title}>Activar Prueba — {demoTitle}</h2>
+              <p className={styles.card__text}>
+                La app está lista detrás de esta ventana. Solicita tu clave enviando tu nombre y
+                HWID por WhatsApp.
+              </p>
+              <div className={styles.modal__hwid}>HWID: {hwid}</div>
+
+              <input
+                type="text"
+                placeholder="Tu nombre"
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                className={styles.modal__input}
+              />
+
+              <a
+                href={requestWaUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`${styles.button} ${styles['button--secondary']}`}
+              >
+                Solicitar Demo por WhatsApp
+              </a>
+
+              <form onSubmit={unlockDemo} className={styles.hero__actions}>
+                <input
+                  type="password"
+                  placeholder="Ingresa el código recibido"
+                  value={demoKeyInput}
+                  onChange={(e) => setDemoKeyInput(e.target.value)}
+                  className={styles.modal__input}
+                />
+                <button type="submit" className={`${styles.button} ${styles['button--primary']}`}>
+                  Desbloquear App
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -323,16 +362,28 @@ export default function App() {
                   </ul>
 
                   <div className={styles.hero__actions}>
-                    <a
-                      href={buildWhatsAppLink(app.name, 'Solicitar Clave / Licencia')}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`${styles.button} ${
-                        app.highlighted ? styles['button--primary'] : styles['button--secondary']
-                      }`}
-                    >
-                      Solicitar Demo / Licencia
-                    </a>
+                    {app.id === 'ksm-padel' || app.id === 'ksm-pedidos' ? (
+                      <button
+                        type="button"
+                        onClick={() => openDemo(app.id === 'ksm-padel' ? 'padel' : 'pedidos')}
+                        className={`${styles.button} ${
+                          app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                        }`}
+                      >
+                        Prueba
+                      </button>
+                    ) : (
+                      <a
+                        href={buildWhatsAppLink(app.name, 'Solicitar Prueba / Licencia')}
+                        target="_blank"
+                        rel="noreferrer"
+                        className={`${styles.button} ${
+                          app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                        }`}
+                      >
+                        Prueba
+                      </a>
+                    )}
                   </div>
                 </article>
               ))}
