@@ -14,7 +14,7 @@ const MICROAPPS = [
     id: 'ksm-padel',
     name: 'KSM Padel Club',
     category: 'Web / Android',
-    license: 'Suscripción Mensual · Personalizada por Club',
+    license: 'Mensual: USD 6 / $8.500 ARS · Pago Único: USD 12 / $15.000 ARS',
     version: 'v1.0.0',
     problem:
       'Gestión integral para clubes de pádel: turnero rápido por WhatsApp, tablero "Falta 1", control de caja (turnos + bar/paletas) y torneos americanos.',
@@ -31,7 +31,7 @@ const MICROAPPS = [
     id: 'ksm-pedidos',
     name: 'KSM Pedidos WhatsApp',
     category: 'Web / Android',
-    license: 'Suscripción Mensual · Sin comisiones',
+    license: 'Mensual: USD 6 / $8.500 ARS · Pago Único: USD 12 / $15.000 ARS',
     version: 'v1.0.0',
     problem:
       'Menú digital y carrito rápido para rotiserías, hamburgueserías y emprendedores: el cliente arma su pedido y llega ordenado directo a tu WhatsApp.',
@@ -48,7 +48,7 @@ const MICROAPPS = [
     id: 'ksm-soberana',
     name: 'KSM Soberana',
     category: 'Web / Android',
-    license: 'Licencia KSM · Pago Único / Suscripción',
+    license: 'Mensual: USD 6 / $8.500 ARS · Pago Único: USD 12 / $15.000 ARS',
     version: 'v1.1.0',
     problem:
       'Sistema integral de administración para negocios y comercios: punto de venta, registro de ventas, inventario y precios, libro diario, clientes, tickets e historial con soporte offline.',
@@ -66,7 +66,7 @@ const MICROAPPS = [
     id: 'ksm-presupuestos',
     name: 'KSM Presupuestos',
     category: 'Web / Android',
-    license: 'Licencia KSM · Pago Único',
+    license: 'Pago Único: USD 12 / $15.000 ARS',
     version: 'v1.0.0',
     problem:
       'Crea presupuestos y recibos profesionales en 1 minuto con cálculo automático de totales y guárdalos como imagen PNG en tu Galería para enviar por WhatsApp.',
@@ -84,7 +84,7 @@ const MICROAPPS = [
     id: 'ksm-focus',
     name: 'KSM Focus',
     category: 'Web / Android',
-    license: 'Licencia KSM · Pago Único',
+    license: 'Pago Único: USD 12 / $15.000 ARS',
     version: 'v1.0.0',
     problem:
       'Domina tu tiempo sin distracciones. Temporizador Pomodoro (Enfoque, Pausa y Descanso) con anillo de progreso, alertas sonoras, contador de sesiones y gestor de tareas diario offline.',
@@ -494,29 +494,32 @@ export default function App() {
         <section id="faq" className={`${styles.section} ${styles['section--alt']}`}>
           <div className={styles.container}>
             <header className={styles.section__header}>
-              <h2 className={styles.section__title}>Sistema de Licencias KSM</h2>
+              <h2 className={styles.section__title}>Planes y Licencias KSM</h2>
+              <p className={styles.section__description}>
+                Elige licencia mensual o pago único definitivo. Activación inmediata por WhatsApp.
+              </p>
             </header>
 
-            <div className={`${styles.grid} ${styles['grid--3']}`}>
+            <div className={`${styles.grid} ${styles['grid--2']}`}>
               <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Cómo activo mi app?</h3>
+                <h3 className={styles.card__title}>Licencia Mensual</h3>
+                <p className={styles.card__price}>
+                  USD 6 <span className={styles['card__price-note']}>/ $8.500 ARS por mes</span>
+                </p>
                 <p className={styles.card__text}>
-                  Descargas la app o abres la versión Web, nos envías tu comprobante y recibes tu
-                  clave serial KSM para activarla al instante.
+                  Ideal para probar en tu negocio sin compromiso largo. Incluye soporte y
+                  actualizaciones mientras esté activa.
                 </p>
               </article>
-              <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Cómo abono y recibo el acceso?</h3>
-                <p className={styles.card__text}>
-                  Escríbenos por WhatsApp, te pasamos los datos de pago de forma privada y activamos
-                  tu licencia al instante.
+
+              <article className={`${styles.card} ${styles['card--highlighted']}`}>
+                <h3 className={styles.card__title}>Licencia Pago Único (Vitalicia)</h3>
+                <p className={styles.card__price}>
+                  USD 12 <span className={styles['card__price-note']}>/ $15.000 ARS única vez</span>
                 </p>
-              </article>
-              <article className={styles.card}>
-                <h3 className={styles.card__title}>¿Actualizaciones incluidas?</h3>
                 <p className={styles.card__text}>
-                  Sí, todas las versiones publicadas en GitHub Releases mantienen compatibilidad con
-                  tu licencia KSM activa.
+                  Pagas una sola vez y la licencia queda activa para siempre en tu dispositivo o
+                  negocio.
                 </p>
               </article>
             </div>
