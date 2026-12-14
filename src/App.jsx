@@ -35,6 +35,13 @@ const DEMO_CONFIG = {
   },
 };
 
+const APP_SCREENSHOTS = {
+  'ksm-pedidos': {
+    client: '/cliente.png',
+    admin: '/pedidosadmin.png',
+  },
+};
+
 const APP_PREVIEWS = {
   'ksm-padel': {
     title: 'Turnero',
@@ -450,27 +457,15 @@ export default function App() {
               </div>
             </header>
 
-            <div className={`${styles.grid} ${styles['grid--2']}`}>
-              {filteredApps.map((app) => (
-                <article
-                  key={app.id}
-                  className={`${styles.card} ${app.highlighted ? styles['card--highlighted'] : ''}`}
-                >
-                  {app.id === 'ksm-pedidos' ? (
-                    <div className={styles.card__screenshots}>
-                      <img
-                        src="/cliente.png"
-                        alt="Vista Cliente — KSM Pedidos"
-                        className={styles.card__screenshot}
-                      />
-                      <img
-                        src="/pedidosadmin.png"
-                        alt="Vista Admin — KSM Pedidos"
-                        className={styles.card__screenshot}
-                      />
-                    </div>
-                  ) : (
-                    APP_PREVIEWS[app.id] && (
+            <div className={styles.list}>
+              {filteredApps.map((app) => {
+                const shots = APP_SCREENSHOTS[app.id];
+                const cardEl = (
+                  <article
+                    key={app.id}
+                    className={`${styles.card} ${app.highlighted ? styles['card--highlighted'] : ''}`}
+                  >
+                    {!shots && APP_PREVIEWS[app.id] && (
                       <div className={styles['mini-phone']} aria-hidden="true">
                         <div className={styles['mini-phone__bar']} />
                         <div className={styles['mini-phone__screen']}>
@@ -488,36 +483,62 @@ export default function App() {
                           </div>
                         </div>
                       </div>
-                    )
-                  )}
-                  <span className={styles.hero__eyebrow}>
-                    {app.category} · {app.version}
-                  </span>
-                  <h3 className={styles.card__title}>{app.name}</h3>
-                  <p className={styles.card__license}>{app.license}</p>
-                  <p className={styles.card__text}>{app.problem}</p>
+                    )}
+                    <span className={styles.hero__eyebrow}>
+                      {app.category} · {app.version}
+                    </span>
+                    <h3 className={styles.card__title}>{app.name}</h3>
+                    <p className={styles.card__license}>{app.license}</p>
+                    <p className={styles.card__text}>{app.problem}</p>
 
-                  <ul className={styles.card__list}>
-                    {app.features.map((feat) => (
-                      <li key={feat} className={styles['card__list-item']}>
-                        ✓ {feat}
-                      </li>
-                    ))}
-                  </ul>
+                    <ul className={styles.card__list}>
+                      {app.features.map((feat) => (
+                        <li key={feat} className={styles['card__list-item']}>
+                          ✓ {feat}
+                        </li>
+                      ))}
+                    </ul>
 
-                  <div className={styles.hero__actions}>
-                    <button
-                      type="button"
-                      onClick={() => openDemo(app.id.replace('ksm-', ''))}
-                      className={`${styles.button} ${
-                        app.highlighted ? styles['button--primary'] : styles['button--secondary']
-                      }`}
-                    >
-                      Prueba
-                    </button>
-                  </div>
-                </article>
-              ))}
+                    <div className={styles.hero__actions}>
+                      <button
+                        type="button"
+                        onClick={() => openDemo(app.id.replace('ksm-', ''))}
+                        className={`${styles.button} ${
+                          app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                        }`}
+                      >
+                        Prueba
+                      </button>
+                    </div>
+                  </article>
+                );
+
+                if (shots) {
+                  return (
+                    <div key={app.id} className={styles.showcase}>
+                      <div className={styles.showcase__side}>
+                        <span className={styles.showcase__label}>Vista Cliente</span>
+                        <img
+                          src={shots.client}
+                          alt={`Vista Cliente — ${app.name}`}
+                          className={styles.showcase__img}
+                        />
+                      </div>
+                      {cardEl}
+                      <div className={styles.showcase__side}>
+                        <span className={styles.showcase__label}>Vista Admin</span>
+                        <img
+                          src={shots.admin}
+                          alt={`Vista Admin — ${app.name}`}
+                          className={styles.showcase__img}
+                        />
+                      </div>
+                    </div>
+                  );
+                }
+
+                return cardEl;
+              })}
             </div>
           </div>
         </section>
