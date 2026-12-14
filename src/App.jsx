@@ -4,9 +4,35 @@ import PadelDemo from './PadelDemo.jsx';
 import PedidosDemo from './PedidosDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
-const DEMO_KEYS = {
-  padel: 'KSM-PADEL-2026',
-  pedidos: 'KSM-PEDIDOS-2026',
+const DEMO_CONFIG = {
+  padel: {
+    title: 'KSM Padel Club',
+    masterKey: 'KSM-PADEL-2026',
+    appCode: 'KSMPADELCL',
+  },
+  pedidos: {
+    title: 'KSM Pedidos WhatsApp',
+    masterKey: 'KSM-PEDIDOS-2026',
+    appCode: 'KSMPEDIDOS',
+  },
+  soberana: {
+    title: 'KSM Soberana',
+    masterKey: 'KSM-SOBERANA-2026',
+    appCode: 'KSMSOBERAN',
+    iframeUrl: 'https://store.ksmservicios.com.ar/ksm-soberana/',
+  },
+  presupuestos: {
+    title: 'KSM Presupuestos',
+    masterKey: 'KSM-PRESUPUESTOS-2026',
+    appCode: 'KSMPRESUPU',
+    iframeUrl: 'https://store.ksmservicios.com.ar/ksm-presupuestos/',
+  },
+  focus: {
+    title: 'KSM Focus',
+    masterKey: 'KSM-FOCUS-2026',
+    appCode: 'KSMFOCUS',
+    iframeUrl: 'https://store.ksmservicios.com.ar/ksm-focus/',
+  },
 };
 
 const APP_PREVIEWS = {
@@ -163,12 +189,12 @@ function signHwid(hwid, appCode, type) {
 
 function isValidDemoKey(inputKey, hwid, demoId) {
   const clean = inputKey.trim().toUpperCase();
-  if (!clean) return false;
-  if (clean === DEMO_KEYS[demoId]) return true;
+  const cfg = DEMO_CONFIG[demoId];
+  if (!clean || !cfg) return false;
+  if (clean === cfg.masterKey) return true;
 
-  const appCode = demoId === 'padel' ? 'KSMPADELCL' : 'KSMPEDIDOS';
   return ['DEMO1H', 'MES30D', 'FULL'].some(
-    (type) => clean === `KSM-${appCode}-${type}-${signHwid(hwid, appCode, type)}`
+    (type) => clean === `KSM-${cfg.appCode}-${type}-${signHwid(hwid, cfg.appCode, type)}`
   );
 }
 
@@ -193,7 +219,7 @@ export default function App() {
   const [activeFilter, setActiveFilter] = useState('Todas');
   const [activeDemo, setActiveDemo] = useState(() => {
     const d = new URLSearchParams(window.location.search).get('demo');
-    return d === 'padel' || d === 'pedidos' ? d : null;
+    return DEMO_CONFIG[d] ? d : null;
   });
   const [hwid] = useState(() => getOrCreateHwid());
   const [clientName, setClientName] = useState('');
@@ -211,7 +237,7 @@ export default function App() {
   useEffect(() => {
     const onPopState = () => {
       const d = new URLSearchParams(window.location.search).get('demo');
-      setActiveDemo(d === 'padel' || d === 'pedidos' ? d : null);
+      setActiveDemo(DEMO_CONFIG[d] ? d : null);
       setDemoUnlocked(false);
     };
     window.addEventListener('popstate', onPopState);
@@ -236,8 +262,9 @@ export default function App() {
     }
   };
 
-  if (activeDemo) {
-    const demoTitle = activeDemo === 'padel' ? 'KSM Padel Club' : 'KSM Pedidos WhatsApp';
+  if (activeDemo && DEMO_CONFIG[activeDemo]) {
+    const cfg = DEMO_CONFIG[activeDemo];
+    const demoTitle = cfg.title;
     const requestText = `Hola Saul! Solicito clave de demo para *${demoTitle}*.\nNombre: ${clientName.trim() || 'Sin nombre'}\nHWID: ${hwid}`;
     const requestWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(requestText)}`;
 
@@ -261,7 +288,17 @@ export default function App() {
         <main className={styles.section}>
           <div className={styles.container}>
             <div className={`${styles['demo-shell']} ${!demoUnlocked ? styles['demo-shell--locked'] : ''}`}>
-              {activeDemo === 'padel' ? <PadelDemo /> : <PedidosDemo />}
+              {activeDemo === 'padel' ? (
+                <PadelDemo />
+              ) : activeDemo === 'pedidos' ? (
+                <PedidosDemo />
+              ) : (
+                <iframe
+                  src={cfg.iframeUrl}
+                  title={demoTitle}
+                  style={{ width: '100%', height: '78vh', border: 'none', borderRadius: '14px' }}
+                />
+              )}
             </div>
           </div>
         </main>
@@ -454,28 +491,15 @@ export default function App() {
                   </ul>
 
                   <div className={styles.hero__actions}>
-                    {app.id === 'ksm-padel' || app.id === 'ksm-pedidos' ? (
-                      <button
-                        type="button"
-                        onClick={() => openDemo(app.id === 'ksm-padel' ? 'padel' : 'pedidos')}
-                        className={`${styles.button} ${
-                          app.highlighted ? styles['button--primary'] : styles['button--secondary']
-                        }`}
-                      >
-                        Prueba
-                      </button>
-                    ) : (
-                      <a
-                        href={buildWhatsAppLink(app.name, 'Solicitar Prueba / Licencia')}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={`${styles.button} ${
-                          app.highlighted ? styles['button--primary'] : styles['button--secondary']
-                        }`}
-                      >
-                        Prueba
-                      </a>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => openDemo(app.id.replace('ksm-', ''))}
+                      className={`${styles.button} ${
+                        app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                      }`}
+                    >
+                      Prueba
+                    </button>
                   </div>
                 </article>
               ))}
