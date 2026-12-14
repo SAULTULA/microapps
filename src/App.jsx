@@ -44,8 +44,8 @@ const APP_SCREENSHOTS = {
 
 const APP_IMAGES = {
   'ksm-padel': '/celularok.png',
-  'ksm-soberana': '/soberana.png',
-  'ksm-presupuestos': '/presup.png',
+  'ksm-soberana': '/soberana.jpeg',
+  'ksm-presupuestos': '/presup.jpeg',
   'ksm-focus': '/focus.png',
 };
 
