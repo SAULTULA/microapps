@@ -35,15 +35,11 @@ const DEMO_CONFIG = {
   },
 };
 
-const APP_SCREENSHOTS = {
-  'ksm-pedidos': {
-    client: '/cliente.png',
-    admin: '/pedidosadmin.png',
-  },
-};
+const APP_SCREENSHOTS = {};
 
 const APP_IMAGES = {
   'ksm-padel': '/celularpadel.png',
+  'ksm-pedidos': '/cliente.png',
   'ksm-soberana': '/soberana.png',
   'ksm-presupuestos': '/presup.png',
   'ksm-focus': '/focus.png',
