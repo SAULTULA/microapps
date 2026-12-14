@@ -459,7 +459,7 @@ export default function App() {
                   {app.id === 'ksm-pedidos' ? (
                     <div className={styles.card__screenshots}>
                       <img
-                        src="/clinete.png"
+                        src="/cliente.png"
                         alt="Vista Cliente — KSM Pedidos"
                         className={styles.card__screenshot}
                       />
