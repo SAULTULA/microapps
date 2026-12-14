@@ -43,9 +43,9 @@ const APP_SCREENSHOTS = {
 };
 
 const APP_IMAGES = {
-  'ksm-padel': '/celularok.png',
-  'ksm-soberana': '/soberana.jpeg',
-  'ksm-presupuestos': '/presup.jpeg',
+  'ksm-padel': '/celular%20padel.png',
+  'ksm-soberana': '/soberana.png',
+  'ksm-presupuestos': '/presup.png',
   'ksm-focus': '/focus.png',
 };
 
@@ -432,7 +432,7 @@ export default function App() {
 
             <div className={styles['phone-wrap']}>
               <img
-                src="/celularok.png"
+                src="/celular%20padel.png"
                 alt="KSM MicroApps en tu celular"
                 className={styles['hero-phone-img']}
               />
