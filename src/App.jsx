@@ -456,24 +456,39 @@ export default function App() {
                   key={app.id}
                   className={`${styles.card} ${app.highlighted ? styles['card--highlighted'] : ''}`}
                 >
-                  {APP_PREVIEWS[app.id] && (
-                    <div className={styles['mini-phone']} aria-hidden="true">
-                      <div className={styles['mini-phone__bar']} />
-                      <div className={styles['mini-phone__screen']}>
-                        <div className={styles['mini-phone__top']}>
-                          <span>{APP_PREVIEWS[app.id].title}</span>
-                          <span className={styles['mini-phone__tag']}>
-                            {APP_PREVIEWS[app.id].tag}
-                          </span>
-                        </div>
-                        <div className={styles['mini-phone__row']}>
-                          {APP_PREVIEWS[app.id].line1}
-                        </div>
-                        <div className={styles['mini-phone__row']}>
-                          {APP_PREVIEWS[app.id].line2}
+                  {app.id === 'ksm-pedidos' ? (
+                    <div className={styles.card__screenshots}>
+                      <img
+                        src="/cliente%20pedido.png"
+                        alt="Vista Cliente — KSM Pedidos"
+                        className={styles.card__screenshot}
+                      />
+                      <img
+                        src="/pedidosadmin.png"
+                        alt="Vista Admin — KSM Pedidos"
+                        className={styles.card__screenshot}
+                      />
+                    </div>
+                  ) : (
+                    APP_PREVIEWS[app.id] && (
+                      <div className={styles['mini-phone']} aria-hidden="true">
+                        <div className={styles['mini-phone__bar']} />
+                        <div className={styles['mini-phone__screen']}>
+                          <div className={styles['mini-phone__top']}>
+                            <span>{APP_PREVIEWS[app.id].title}</span>
+                            <span className={styles['mini-phone__tag']}>
+                              {APP_PREVIEWS[app.id].tag}
+                            </span>
+                          </div>
+                          <div className={styles['mini-phone__row']}>
+                            {APP_PREVIEWS[app.id].line1}
+                          </div>
+                          <div className={styles['mini-phone__row']}>
+                            {APP_PREVIEWS[app.id].line2}
+                          </div>
                         </div>
                       </div>
-                    </div>
+                    )
                   )}
                   <span className={styles.hero__eyebrow}>
                     {app.category} · {app.version}
