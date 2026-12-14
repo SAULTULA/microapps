@@ -418,7 +418,7 @@ export default function App() {
 
             <div className={styles['phone-wrap']}>
               <img
-                src="/celular.png"
+                src="/celularok.png"
                 alt="KSM MicroApps en tu celular"
                 className={styles['hero-phone-img']}
               />
@@ -459,7 +459,7 @@ export default function App() {
                   {app.id === 'ksm-pedidos' ? (
                     <div className={styles.card__screenshots}>
                       <img
-                        src="/cliente%20pedido.png"
+                        src="/clinete.png"
                         alt="Vista Cliente — KSM Pedidos"
                         className={styles.card__screenshot}
                       />
