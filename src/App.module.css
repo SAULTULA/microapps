@@ -494,14 +494,14 @@
 
 .showcase {
   display: grid;
-  grid-template-columns: 220px 1fr 220px;
+  grid-template-columns: 320px 1fr 320px;
   gap: var(--space-md);
   align-items: center;
   margin-bottom: var(--space-md);
 }
 
 .showcase--two {
-  grid-template-columns: 260px 1fr;
+  grid-template-columns: 380px 1fr;
 }
 
 .showcase__side {
@@ -519,8 +519,8 @@
 
 .showcase__img {
   width: 100%;
-  max-height: 360px;
-  object-fit: contain;
+  max-width: 380px;
+  height: auto;
   display: block;
   transition: transform var(--transition-fast);
   cursor: pointer;
