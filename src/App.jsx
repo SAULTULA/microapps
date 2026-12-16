@@ -153,14 +153,14 @@ const MICROAPPS = [
     id: 'ksm-focus',
     name: 'KSM Focus',
     category: 'Web / Android',
-    license: 'Pago Único: USD 12 / $15.000 ARS',
+    license: 'Gratis · Acceso libre',
     version: 'v1.0.0',
     problem:
       'Domina tu tiempo sin distracciones. Temporizador Pomodoro (Enfoque, Pausa y Descanso) con anillo de progreso, alertas sonoras, contador de sesiones y gestor de tareas diario offline.',
     features: [
       'Modo oscuro nativo y alertas sonoras',
       'Gestor de tareas diario 100% offline',
-      'Activación con Sistema de Licencias KSM',
+      '100% Gratis en Web y Android',
     ],
     demoUrl: 'https://store.ksmservicios.com.ar/ksm-focus/',
     releaseUrl:
@@ -513,15 +513,26 @@ export default function App() {
                     </ul>
 
                     <div className={styles.hero__actions}>
-                      <button
-                        type="button"
-                        onClick={() => openDemo(app.id.replace('ksm-', ''))}
-                        className={`${styles.button} ${
-                          app.highlighted ? styles['button--primary'] : styles['button--secondary']
-                        }`}
-                      >
-                        Prueba
-                      </button>
+                      {app.id === 'ksm-focus' ? (
+                        <a
+                          href={app.demoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={`${styles.button} ${styles['button--primary']}`}
+                        >
+                          Usar Gratis
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openDemo(app.id.replace('ksm-', ''))}
+                          className={`${styles.button} ${
+                            app.highlighted ? styles['button--primary'] : styles['button--secondary']
+                          }`}
+                        >
+                          Prueba
+                        </button>
+                      )}
                     </div>
                   </article>
                 );
