@@ -84,6 +84,14 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
     }
   };
 
+  const handleImageUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setNewImg(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
   const addItem = async (e) => {
     e.preventDefault();
     const priceNum = Number(newPrice);
@@ -255,10 +263,9 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
               className={styles.input}
             />
             <input
-              type="url"
-              placeholder="URL de foto (opcional)"
-              value={newImg}
-              onChange={(e) => setNewImg(e.target.value)}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
               className={styles.input}
             />
             <button type="submit" className={styles.btn}>
