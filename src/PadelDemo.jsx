@@ -48,7 +48,7 @@ const INITIAL_MATCHES = [
   { id: 2, info: 'Mañana 19:30 · Cancha 1 · 6ta · Faltan 2' },
 ];
 
-export default function PadelDemo() {
+export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
   const [view, setView] = useState('player'); // 'player' | 'admin'
   const [pinInput, setPinInput] = useState('');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
@@ -121,7 +121,8 @@ export default function PadelDemo() {
 
   const unlockAdmin = (e) => {
     e.preventDefault();
-    if (pinInput === DEMO_PIN) {
+    const clean = pinInput.trim().toUpperCase();
+    if (clean === DEMO_PIN || clean === 'KSM-PADEL-2026' || clean.startsWith('KSM-KSMPADELCL-')) {
       setAdminUnlocked(true);
       setPinInput('');
     }
@@ -233,15 +234,15 @@ export default function PadelDemo() {
 
       {view === 'admin' && !adminUnlocked ? (
         <div className={styles.box}>
-          <h4 className={styles.box__title}>Acceso Administrador del Club</h4>
+          <h4 className={styles.box__title}>Acceso Administrador del Club (Clave KSM)</h4>
           <p className={styles.box__subtitle}>
-            Ingresa el PIN de demostración (<strong>1234</strong>) para gestionar la grilla
-            multi-cancha, señas, turnos fijos, caja y torneos.
+            Tu HWID: <strong>{hwid}</strong>. Ingresa tu clave KSM (o PIN demo <strong>1234</strong>
+            ) para gestionar la grilla, señas y caja.
           </p>
           <form onSubmit={unlockAdmin} className={styles['form-row']}>
             <input
               type="password"
-              placeholder="PIN (1234)"
+              placeholder="Clave KSM o PIN"
               value={pinInput}
               onChange={(e) => setPinInput(e.target.value)}
               className={styles.input}
@@ -249,6 +250,16 @@ export default function PadelDemo() {
             <button type="submit" className={styles.btn}>
               Entrar
             </button>
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                `Hola Saul! Solicito clave Admin para KSM Padel Club.\nHWID: ${hwid}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className={`${styles.btn} ${styles['btn--wa']}`}
+            >
+              Solicitar Clave por WhatsApp
+            </a>
           </form>
         </div>
       ) : (

@@ -275,6 +275,7 @@ export default function App() {
   if (activeDemo && DEMO_CONFIG[activeDemo]) {
     const cfg = DEMO_CONFIG[activeDemo];
     const demoTitle = cfg.title;
+    const isPublicClientApp = activeDemo === 'padel' || activeDemo === 'pedidos';
     const requestText = `Hola Saul! Solicito clave de demo para *${demoTitle}*.\nNombre: ${clientName.trim() || 'Sin nombre'}\nHWID: ${hwid}`;
     const requestWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(requestText)}`;
 
@@ -290,18 +291,26 @@ export default function App() {
               ← Volver al Catálogo
             </button>
             <span className={styles.header__badge}>
-              {demoUnlocked ? 'Demo Desbloqueada' : 'Acceso con Clave KSM'}
+              {isPublicClientApp
+                ? 'Vista Cliente Libre · Admin con Clave KSM'
+                : demoUnlocked
+                  ? 'Demo Desbloqueada'
+                  : 'Acceso con Clave KSM'}
             </span>
           </div>
         </header>
 
         <main className={styles.section}>
           <div className={styles.container}>
-            <div className={`${styles['demo-shell']} ${!demoUnlocked ? styles['demo-shell--locked'] : ''}`}>
+            <div
+              className={`${styles['demo-shell']} ${
+                !isPublicClientApp && !demoUnlocked ? styles['demo-shell--locked'] : ''
+              }`}
+            >
               {activeDemo === 'padel' ? (
-                <PadelDemo />
+                <PadelDemo hwid={hwid} />
               ) : activeDemo === 'pedidos' ? (
-                <PedidosDemo />
+                <PedidosDemo hwid={hwid} />
               ) : (
                 <iframe
                   src={cfg.iframeUrl}
@@ -313,7 +322,7 @@ export default function App() {
           </div>
         </main>
 
-        {!demoUnlocked && (
+        {!isPublicClientApp && !demoUnlocked && (
           <div className={styles['modal-overlay']}>
             <div className={styles.modal}>
               <h2 className={styles.card__title}>Activar Prueba — {demoTitle}</h2>

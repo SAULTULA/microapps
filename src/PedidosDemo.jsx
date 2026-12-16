@@ -45,7 +45,7 @@ const INITIAL_PRODUCTS = [
 
 const CATEGORIES = ['Todas', 'Hamburguesas', 'Pizzas', 'Bebidas'];
 
-export default function PedidosDemo() {
+export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [view, setView] = useState('client'); // 'client' | 'admin'
   const [pinInput, setPinInput] = useState('');
   const [adminUnlocked, setAdminUnlocked] = useState(false);
@@ -105,7 +105,8 @@ export default function PedidosDemo() {
 
   const unlockAdmin = (e) => {
     e.preventDefault();
-    if (pinInput === DEMO_PIN) {
+    const clean = pinInput.trim().toUpperCase();
+    if (clean === DEMO_PIN || clean === 'KSM-PEDIDOS-2026' || clean.startsWith('KSM-KSMPEDIDOS-')) {
       setAdminUnlocked(true);
       setPinInput('');
     }
@@ -168,18 +169,35 @@ export default function PedidosDemo() {
       </div>
 
       {view === 'admin' && !adminUnlocked ? (
-        <form onSubmit={unlockAdmin} className={styles['form-row']}>
-          <input
-            type="password"
-            placeholder="PIN Admin (1234)"
-            value={pinInput}
-            onChange={(e) => setPinInput(e.target.value)}
-            className={styles.input}
-          />
-          <button type="submit" className={styles.btn}>
-            Entrar
-          </button>
-        </form>
+        <div className={styles.cart}>
+          <h4 className={styles.cart__title}>Acceso Dueño (Clave KSM)</h4>
+          <p className={styles.product__desc}>
+            Tu HWID: <strong>{hwid}</strong>. Ingresa tu clave KSM (o PIN demo <strong>1234</strong>
+            ).
+          </p>
+          <form onSubmit={unlockAdmin} className={styles['form-row']}>
+            <input
+              type="password"
+              placeholder="Clave KSM o PIN"
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              className={styles.input}
+            />
+            <button type="submit" className={styles.btn}>
+              Entrar
+            </button>
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                `Hola Saul! Solicito clave Admin para KSM Pedidos.\nHWID: ${hwid}`
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className={`${styles.btn} ${styles['btn--secondary']}`}
+            >
+              Solicitar Clave por WhatsApp
+            </a>
+          </form>
+        </div>
       ) : view === 'admin' ? (
         <div className={styles.cart}>
           <div className={styles['form-row']}>
