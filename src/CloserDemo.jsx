@@ -8,6 +8,7 @@ export default function CloserDemo() {
   const [bizName, setBizName] = useState(
     () => localStorage.getItem('ksm_closer_biz') || 'Mi Negocio'
   );
+  const [bizLogo, setBizLogo] = useState(() => localStorage.getItem('ksm_closer_logo') || '');
   const [offerText, setOfferText] = useState(
     () =>
       localStorage.getItem('ksm_closer_offer') ||
@@ -42,6 +43,18 @@ export default function CloserDemo() {
     },
   ]);
   const [input, setInput] = useState('');
+
+  const handleLogoUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const val = String(reader.result || '');
+      setBizLogo(val);
+      localStorage.setItem('ksm_closer_logo', val);
+    };
+    reader.readAsDataURL(file);
+  };
 
   const speak = (text) => {
     if (!voiceEnabled || typeof window === 'undefined' || !window.speechSynthesis) return;
@@ -105,7 +118,21 @@ export default function CloserDemo() {
     <div className={styles.closer}>
       <div className={styles.closer__header}>
         <div>
-          <h3 className={styles.closer__title}>{bizName} — Asistente Cerrador</h3>
+          <h3 className={styles.closer__title}>
+            {bizLogo && (
+              <img
+                src={bizLogo}
+                alt={bizName}
+                style={{
+                  height: '28px',
+                  verticalAlign: 'middle',
+                  marginRight: '8px',
+                  borderRadius: '6px',
+                }}
+              />
+            )}
+            {bizName} — Asistente Cerrador
+          </h3>
           <p className={styles.closer__subtitle}>Powered by KSM Closer Client · Audio y Texto</p>
         </div>
 
@@ -137,6 +164,12 @@ export default function CloserDemo() {
               setBizName(e.target.value);
               localStorage.setItem('ksm_closer_biz', e.target.value);
             }}
+            className={styles.input}
+          />
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleLogoUpload}
             className={styles.input}
           />
           <textarea
