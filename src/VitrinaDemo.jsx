@@ -43,6 +43,18 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [bizName, setBizName] = useState(() => localStorage.getItem('ksm_vitrina_biz_name') || 'Mi Tienda');
   const [bizLogo, setBizLogo] = useState(() => localStorage.getItem('ksm_vitrina_biz_logo') || '');
+  const [bizAlias, setBizAlias] = useState(() => localStorage.getItem('ksm_vitrina_alias') || 'alias.tienda.mp');
+  const [cart, setCart] = useState([]);
+  const [receiptImg, setReceiptImg] = useState('');
+  const [orderSentMsg, setOrderSentMsg] = useState('');
+  const [orders, setOrders] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ksm_vitrina_orders_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
   const [activeCat, setActiveCat] = useState('Todas');
   const [syncError, setSyncError] = useState('');
 
@@ -135,6 +147,42 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
     } catch {
       // Ignorar
     }
+  };
+
+  const addToCart = (item) => {
+    setCart((prev) => {
+      const ex = prev.find((c) => c.id === item.id);
+      if (ex) return prev.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c));
+      return [...prev, { ...item, qty: 1 }];
+    });
+  };
+
+  const handleReceiptUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setReceiptImg(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
+  const confirmOrder = () => {
+    if (cart.length === 0) return;
+    const total = cart.reduce((acc, c) => acc + c.price * c.qty, 0);
+    const newOrder = {
+      id: Date.now(),
+      time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+      items: cart.map((c) => `${c.qty}x ${c.name}`).join(', '),
+      total,
+      receipt: receiptImg,
+      status: 'Pendiente',
+    };
+    const updated = [newOrder, ...orders];
+    setOrders(updated);
+    localStorage.setItem('ksm_vitrina_orders_v1', JSON.stringify(updated));
+    setCart([]);
+    setReceiptImg('');
+    setOrderSentMsg('✓ Compra enviada a la tienda.');
+    setTimeout(() => setOrderSentMsg(''), 4000);
   };
 
   const categories = ['Todas', ...Array.from(new Set(items.map((i) => i.category)))];
@@ -231,7 +279,32 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
               }}
               className={styles.input}
             />
+            <input
+              type="text"
+              placeholder="Alias / CBU para cobrar"
+              value={bizAlias}
+              onChange={(e) => {
+                setBizAlias(e.target.value);
+                localStorage.setItem('ksm_vitrina_alias', e.target.value);
+              }}
+              className={styles.input}
+            />
           </div>
+
+          <h4 className={styles.item__name}>Compras Recibidas ({orders.length})</h4>
+          {orders.map((o) => (
+            <div key={o.id} className={styles['admin-row']}>
+              <span>
+                <strong>
+                  {o.time} · \${Number(o.total).toLocaleString('es-AR')}
+                </strong>{' '}
+                — {o.items} {o.receipt ? '📎 Comprobante adjunto' : ''}
+              </span>
+              {o.receipt && (
+                <img src={o.receipt} alt="Comprobante" style={{ height: '40px', borderRadius: '6px' }} />
+              )}
+            </div>
+          ))}
           {syncError && <p className={styles.vitrina__subtitle}>{syncError}</p>}
           <form onSubmit={addItem} className={styles['form-row']}>
             <input
@@ -327,19 +400,34 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
                 <h4 className={styles.item__name}>{item.name}</h4>
                 <p className={styles.item__desc}>{item.desc}</p>
                 <p className={styles.item__price}>\${Number(item.price).toLocaleString('es-AR')}</p>
-                <a
-                  href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-                    `Hola! Me interesa "${item.name}" (\$${Number(item.price).toLocaleString('es-AR')}) de la vitrina.`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={styles.btn}
-                >
-                  Consultar Producto
-                </a>
+                <button type="button" onClick={() => addToCart(item)} className={styles.btn}>
+                  + Agregar al Carrito
+                </button>
               </article>
             ))}
           </div>
+
+          {cart.length > 0 && (
+            <div className={styles.box}>
+              <h4 className={styles.item__name}>
+                Tu Compra — Total: \$
+                {cart.reduce((acc, c) => acc + c.price * c.qty, 0).toLocaleString('es-AR')}
+              </h4>
+              <p className={styles.vitrina__subtitle}>
+                Transfiere al Alias: <strong>{bizAlias}</strong> y adjunta tu comprobante:
+              </p>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleReceiptUpload}
+                className={styles.input}
+              />
+              <button type="button" onClick={confirmOrder} className={styles.btn}>
+                Confirmar Compra
+              </button>
+            </div>
+          )}
+          {orderSentMsg && <p className={styles.vitrina__subtitle}>{orderSentMsg}</p>}
         </>
       )}
     </div>
