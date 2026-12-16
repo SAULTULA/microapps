@@ -3,6 +3,7 @@ import styles from './App.module.css';
 import PadelDemo from './PadelDemo.jsx';
 import PedidosDemo from './PedidosDemo.jsx';
 import VitrinaDemo from './VitrinaDemo.jsx';
+import CloserDemo from './CloserDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_CONFIG = {
@@ -20,6 +21,11 @@ const DEMO_CONFIG = {
     title: 'KSM Vitrina',
     masterKey: 'KSM-VITRINA-2026',
     appCode: 'KSMVITRINA',
+  },
+  closer: {
+    title: 'KSM Closer Client',
+    masterKey: 'KSM-CLOSER-2026',
+    appCode: 'KSMCLOSER',
   },
   soberana: {
     title: 'KSM Soberana',
@@ -132,6 +138,23 @@ const MICROAPPS = [
       'Vista Cliente pública + Vista Dueño con clave KSM',
       'Carga de productos, fotos y categorías al instante',
       'Sincronizado en la nube con Supabase',
+    ],
+    demoUrl: null,
+    releaseUrl: null,
+    highlighted: false,
+  },
+  {
+    id: 'ksm-closer',
+    name: 'KSM Closer Client',
+    category: 'Web / Android',
+    license: 'Mensual: USD 6 / $8.500 ARS · Pago Único: USD 12 / $15.000 ARS',
+    version: 'v1.0.0',
+    problem:
+      'Asistente cerrador de clientes con voz y texto para tu web: presenta tu oferta, responde preguntas sobre precios o pagos y lleva al prospecto al cierre.',
+    features: [
+      'Habla y escucha con voz en español (100% gratis)',
+      'Configura tu oferta, negocio y precio en segundos',
+      'Botón directo de cierre al WhatsApp del dueño',
     ],
     demoUrl: null,
     releaseUrl: null,
@@ -300,7 +323,10 @@ export default function App() {
     const cfg = DEMO_CONFIG[activeDemo];
     const demoTitle = cfg.title;
     const isPublicClientApp =
-      activeDemo === 'padel' || activeDemo === 'pedidos' || activeDemo === 'vitrina';
+      activeDemo === 'padel' ||
+      activeDemo === 'pedidos' ||
+      activeDemo === 'vitrina' ||
+      activeDemo === 'closer';
     const requestText = `Hola Saul! Solicito clave de demo para *${demoTitle}*.\nNombre: ${clientName.trim() || 'Sin nombre'}\nHWID: ${hwid}`;
     const requestWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(requestText)}`;
 
@@ -338,6 +364,8 @@ export default function App() {
                 <PedidosDemo hwid={hwid} />
               ) : activeDemo === 'vitrina' ? (
                 <VitrinaDemo hwid={hwid} />
+              ) : activeDemo === 'closer' ? (
+                <CloserDemo />
               ) : (
                 <iframe
                   src={cfg.iframeUrl}
