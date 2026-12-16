@@ -61,6 +61,13 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [paymentMethod, setPaymentMethod] = useState('Transferencia');
   const [address, setAddress] = useState('');
   const [orderSentMsg, setOrderSentMsg] = useState('');
+  const [lastOrderId, setLastOrderId] = useState(() => {
+    try {
+      return Number(localStorage.getItem('ksm_last_order_id')) || null;
+    } catch {
+      return null;
+    }
+  });
   const [orders, setOrders] = useState([]);
   const [syncError, setSyncError] = useState('');
 
@@ -135,8 +142,14 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
       status: 'Pendiente',
     };
     setOrders((prev) => [newOrder, ...prev]);
+    setLastOrderId(newOrder.id);
+    try {
+      localStorage.setItem('ksm_last_order_id', String(newOrder.id));
+    } catch {
+      // Ignorar
+    }
     setCart([]);
-    setOrderSentMsg('✓ Pedido enviado al local. ¡Ya está en preparación!');
+    setOrderSentMsg('✓ Pedido enviado al local.');
     setTimeout(() => setOrderSentMsg(''), 4000);
 
     try {
@@ -149,11 +162,11 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const advanceOrderStatus = async (orderId) => {
     const nextMap = {
       Pendiente: 'En preparación',
-      'En preparación': 'Entregado',
-      Entregado: 'Entregado',
+      'En preparación': 'Enviado',
+      Enviado: 'Enviado',
     };
     const target = orders.find((o) => o.id === orderId);
-    const nextStatus = nextMap[target?.status] || 'Entregado';
+    const nextStatus = nextMap[target?.status] || 'Enviado';
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o)));
 
     try {
@@ -473,6 +486,23 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
                 Confirmar Pedido
               </button>
               {orderSentMsg && <p className={styles.product__desc}>{orderSentMsg}</p>}
+              {(() => {
+                const myOrder = lastOrderId && orders.find((o) => o.id === lastOrderId);
+                if (!myOrder) return null;
+                const isDeliv = String(myOrder.mode || '').startsWith('Delivery');
+                return (
+                  <div className={styles['orders-box']}>
+                    <strong>Estado de tu pedido: {myOrder.status}</strong>
+                    {isDeliv && (
+                      <span className={styles['order-card__meta']}>
+                        {myOrder.status === 'Enviado'
+                          ? '🛵 En camino (demora aprox: 15-25 min)'
+                          : '⏱️ Demora aprox. con delivery: 30-45 min'}
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
             </aside>
           </div>
         </>
