@@ -59,6 +59,15 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [deliveryMode, setDeliveryMode] = useState('delivery'); // 'delivery' | 'retiro'
   const [paymentMethod, setPaymentMethod] = useState('Transferencia');
   const [address, setAddress] = useState('');
+  const [orderSentMsg, setOrderSentMsg] = useState('');
+  const [orders, setOrders] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ksm_pedidos_orders_v1');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   const [newName, setNewName] = useState('');
   const [newPrice, setNewPrice] = useState('');
@@ -90,17 +99,44 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const shipping = deliveryMode === 'delivery' && cart.length > 0 ? deliveryCost : 0;
   const total = subtotal + shipping;
 
-  const sendOrderWhatsApp = () => {
+  const sendOrderInsideApp = () => {
     if (cart.length === 0 || !isOpen) return;
-    const lines = cart.map(
-      (item) => `• ${item.qty}x ${item.name} (\$${(item.price * item.qty).toLocaleString('es-AR')})`
+    const newOrder = {
+      id: Date.now(),
+      time: new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }),
+      items: cart.map((i) => `${i.qty}x ${i.name}`).join(', '),
+      mode: deliveryMode === 'delivery' ? `Delivery (${address.trim() || 'Sin dir.'})` : 'Retiro',
+      payment: paymentMethod,
+      total,
+      status: 'Pendiente',
+    };
+    const updated = [newOrder, ...orders];
+    setOrders(updated);
+    try {
+      localStorage.setItem('ksm_pedidos_orders_v1', JSON.stringify(updated));
+    } catch {
+      // Ignorar
+    }
+    setCart([]);
+    setOrderSentMsg('✓ Pedido enviado al local. ¡Ya está en preparación!');
+    setTimeout(() => setOrderSentMsg(''), 4000);
+  };
+
+  const advanceOrderStatus = (orderId) => {
+    const nextMap = {
+      Pendiente: 'En preparación',
+      'En preparación': 'Entregado',
+      Entregado: 'Entregado',
+    };
+    const updated = orders.map((o) =>
+      o.id === orderId ? { ...o, status: nextMap[o.status] || 'Entregado' } : o
     );
-    const modeLine =
-      deliveryMode === 'delivery'
-        ? `🚚 *Delivery:* ${address.trim() || 'A coordinar'} (Envío \$${shipping.toLocaleString('es-AR')})`
-        : '🏪 *Retiro en local*';
-    const msg = `🍔 *NUEVO PEDIDO — KSM Burger*\n\n${lines.join('\n')}\n\n${modeLine}\n💳 *Pago:* ${paymentMethod}\n💰 *Total:* \$${total.toLocaleString('es-AR')}`;
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    setOrders(updated);
+    try {
+      localStorage.setItem('ksm_pedidos_orders_v1', JSON.stringify(updated));
+    } catch {
+      // Ignorar
+    }
   };
 
   const unlockAdmin = (e) => {
@@ -243,6 +279,31 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
           </form>
 
           <div className={styles.cart__list}>
+            <h4 className={styles.cart__title}>Órdenes Recibidas ({orders.length})</h4>
+            {orders.length === 0 ? (
+              <p className={styles.product__desc}>Todavía no hay pedidos nuevos.</p>
+            ) : (
+              orders.map((o) => (
+                <div key={o.id} className={styles.cart__item}>
+                  <div>
+                    <strong>
+                      {o.time} · \${o.total.toLocaleString('es-AR')}
+                    </strong>{' '}
+                    — {o.items} ({o.mode} · {o.payment})
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => advanceOrderStatus(o.id)}
+                    className={styles.btn}
+                  >
+                    {o.status}
+                  </button>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className={styles.cart__list}>
             {products.map((p) => (
               <div key={p.id} className={styles.cart__item}>
                 <span>
@@ -367,11 +428,12 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
               <button
                 type="button"
                 disabled={cart.length === 0 || !isOpen}
-                onClick={sendOrderWhatsApp}
+                onClick={sendOrderInsideApp}
                 className={styles.btn}
               >
-                Enviar Pedido por WhatsApp
+                Confirmar Pedido
               </button>
+              {orderSentMsg && <p className={styles.product__desc}>{orderSentMsg}</p>}
             </aside>
           </div>
         </>
