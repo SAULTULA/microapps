@@ -8,7 +8,6 @@ const SUPABASE_KEY = 'sb_publishable_YOcg2PmPSzVcAY1hxGgp4g_zvMqUxve';
 
 const SB_HEADERS = {
   apikey: SUPABASE_KEY,
-  Authorization: `Bearer ${SUPABASE_KEY}`,
   'Content-Type': 'application/json',
 };
 
