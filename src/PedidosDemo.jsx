@@ -178,6 +178,15 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     }
   };
 
+  const deleteOrder = async (orderId) => {
+    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    try {
+      await supabase.from('pedidos_orders').delete().eq('id', orderId);
+    } catch {
+      // Ignorar
+    }
+  };
+
   const sendChatMessage = async (orderId, sender, text, currentChat = '') => {
     const clean = text.trim();
     if (!clean) return;
@@ -449,13 +458,22 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
                       </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => advanceOrderStatus(o.id)}
-                    className={styles.btn}
-                  >
-                    {o.status}
-                  </button>
+                  <div className={styles['form-row']}>
+                    <button
+                      type="button"
+                      onClick={() => advanceOrderStatus(o.id)}
+                      className={styles.btn}
+                    >
+                      {o.status}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteOrder(o.id)}
+                      className={`${styles.btn} ${styles['btn--secondary']}`}
+                    >
+                      🗑️ Anular
+                    </button>
+                  </div>
                 </div>
               ))
             )}
