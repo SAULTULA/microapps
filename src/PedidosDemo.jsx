@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import styles from './PedidosDemo.module.css';
 import { supabase } from './supabase.js';
 
+const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_PIN = '1234';
 
 const INITIAL_PRODUCTS = [
