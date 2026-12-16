@@ -34,6 +34,9 @@ export default function CloserDemo() {
   const [newAnswer, setNewAnswer] = useState('');
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [listening, setListening] = useState(false);
+  const [copiedIframe, setCopiedIframe] = useState(false);
+
+  const iframeSnippet = `<iframe src="https://microapps.ksmservicios.com.ar/?demo=closer" width="100%" height="560" style="border:none;border-radius:16px;" allow="microphone"></iframe>`;
 
   const [messages, setMessages] = useState([
     {
@@ -246,6 +249,22 @@ export default function CloserDemo() {
               </button>
             </div>
           ))}
+
+          <p className={styles.closer__subtitle}>
+            <strong>Código Iframe para insertar en tu web:</strong>
+          </p>
+          <textarea readOnly value={iframeSnippet} className={styles.textarea} />
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(iframeSnippet);
+              setCopiedIframe(true);
+              setTimeout(() => setCopiedIframe(false), 2000);
+            }}
+            className={styles.btn}
+          >
+            {copiedIframe ? '✓ Código Iframe copiado' : 'Copiar código Iframe'}
+          </button>
         </div>
       ) : (
         <>
