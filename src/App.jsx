@@ -284,6 +284,25 @@ export default function App() {
   const [demoKeyInput, setDemoKeyInput] = useState('');
   const [demoUnlocked, setDemoUnlocked] = useState(false);
   const [demoError, setDemoError] = useState('');
+  const [demoMinutesLeft, setDemoMinutesLeft] = useState(60);
+
+  useEffect(() => {
+    if (!activeDemo) return;
+    const key = 'ksm_demo_started_at';
+    let startedAt = Number(localStorage.getItem(key));
+    if (!startedAt) {
+      startedAt = Date.now();
+      localStorage.setItem(key, String(startedAt));
+    }
+    const updateTimer = () => {
+      const elapsed = Date.now() - startedAt;
+      const left = Math.max(0, Math.ceil((60 * 60 * 1000 - elapsed) / 60000));
+      setDemoMinutesLeft(left);
+    };
+    updateTimer();
+    const id = setInterval(updateTimer, 15000);
+    return () => clearInterval(id);
+  }, [activeDemo]);
 
   const openDemo = (demoId) => {
     window.history.pushState({}, '', `?demo=${demoId}`);
@@ -344,7 +363,9 @@ export default function App() {
             </button>
             <span className={styles.header__badge}>
               {isPublicClientApp
-                ? 'Vista Cliente Libre · Admin con Clave KSM'
+                ? demoMinutesLeft > 0
+                  ? `Demo libre · ${demoMinutesLeft} min restantes`
+                  : 'Demo finalizada (1 hora)'
                 : demoUnlocked
                   ? 'Demo Desbloqueada'
                   : 'Acceso con Clave KSM'}
@@ -354,27 +375,54 @@ export default function App() {
 
         <main className={styles.section}>
           <div className={styles.container}>
-            <div
-              className={`${styles['demo-shell']} ${
-                !isPublicClientApp && !demoUnlocked ? styles['demo-shell--locked'] : ''
-              }`}
-            >
-              {activeDemo === 'padel' ? (
-                <PadelDemo hwid={hwid} />
-              ) : activeDemo === 'pedidos' ? (
-                <PedidosDemo hwid={hwid} />
-              ) : activeDemo === 'vitrina' ? (
-                <VitrinaDemo hwid={hwid} />
-              ) : activeDemo === 'closer' ? (
-                <CloserDemo />
-              ) : (
-                <iframe
-                  src={cfg.iframeUrl}
-                  title={demoTitle}
-                  style={{ width: '100%', height: '78vh', border: 'none', borderRadius: '14px' }}
-                />
-              )}
-            </div>
+            {isPublicClientApp && demoMinutesLeft === 0 ? (
+              <div className={styles.card}>
+                <h2 className={styles.card__title}>Tiempo de prueba finalizado (1 hora)</h2>
+                <p className={styles.card__text}>
+                  Tu hora de prueba gratuita terminó. Adquiere tu licencia mensual ($8.500 ARS) o
+                  pago único ($15.000 ARS) para tener tu propia app sin límites.
+                </p>
+                <div className={styles.hero__actions}>
+                  <a
+                    href={buildWhatsAppLink(demoTitle, 'Adquirir Licencia tras Demo')}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${styles.button} ${styles['button--primary']}`}
+                  >
+                    Adquirir Licencia por WhatsApp
+                  </a>
+                  <button
+                    type="button"
+                    onClick={closeDemo}
+                    className={`${styles.button} ${styles['button--secondary']}`}
+                  >
+                    ← Volver al Inicio
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className={`${styles['demo-shell']} ${
+                  !isPublicClientApp && !demoUnlocked ? styles['demo-shell--locked'] : ''
+                }`}
+              >
+                {activeDemo === 'padel' ? (
+                  <PadelDemo hwid={hwid} />
+                ) : activeDemo === 'pedidos' ? (
+                  <PedidosDemo hwid={hwid} />
+                ) : activeDemo === 'vitrina' ? (
+                  <VitrinaDemo hwid={hwid} />
+                ) : activeDemo === 'closer' ? (
+                  <CloserDemo />
+                ) : (
+                  <iframe
+                    src={cfg.iframeUrl}
+                    title={demoTitle}
+                    style={{ width: '100%', height: '78vh', border: 'none', borderRadius: '14px' }}
+                  />
+                )}
+              </div>
+            )}
           </div>
         </main>
 
