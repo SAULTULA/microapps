@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import styles from './App.module.css';
 import PadelDemo from './PadelDemo.jsx';
 import PedidosDemo from './PedidosDemo.jsx';
+import VitrinaDemo from './VitrinaDemo.jsx';
 
 const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_CONFIG = {
@@ -14,6 +15,11 @@ const DEMO_CONFIG = {
     title: 'KSM Pedidos',
     masterKey: 'KSM-PEDIDOS-2026',
     appCode: 'KSMPEDIDOS',
+  },
+  vitrina: {
+    title: 'KSM Vitrina',
+    masterKey: 'KSM-VITRINA-2026',
+    appCode: 'KSMVITRINA',
   },
   soberana: {
     title: 'KSM Soberana',
@@ -108,6 +114,23 @@ const MICROAPPS = [
       'Vista Cliente con carrito + Vista Dueño con órdenes en vivo',
       'Control de stock, botón Abierto / Cerrado y chat directo',
       'Activación con Sistema de Licencias KSM',
+    ],
+    demoUrl: null,
+    releaseUrl: null,
+    highlighted: false,
+  },
+  {
+    id: 'ksm-vitrina',
+    name: 'KSM Vitrina',
+    category: 'Web / Android',
+    license: 'Mensual: USD 6 / $8.500 ARS · Pago Único: USD 12 / $15.000 ARS',
+    version: 'v1.0.0',
+    problem:
+      'Vidriera digital para mostrar tus productos, fotos, categorías y precios en un link propio, con panel para cargar o pausar stock en vivo.',
+    features: [
+      'Vista Cliente pública + Vista Dueño con clave KSM',
+      'Carga de productos, fotos y categorías al instante',
+      'Sincronizado en la nube con Supabase',
     ],
     demoUrl: null,
     releaseUrl: null,
@@ -275,7 +298,8 @@ export default function App() {
   if (activeDemo && DEMO_CONFIG[activeDemo]) {
     const cfg = DEMO_CONFIG[activeDemo];
     const demoTitle = cfg.title;
-    const isPublicClientApp = activeDemo === 'padel' || activeDemo === 'pedidos';
+    const isPublicClientApp =
+      activeDemo === 'padel' || activeDemo === 'pedidos' || activeDemo === 'vitrina';
     const requestText = `Hola Saul! Solicito clave de demo para *${demoTitle}*.\nNombre: ${clientName.trim() || 'Sin nombre'}\nHWID: ${hwid}`;
     const requestWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(requestText)}`;
 
@@ -311,6 +335,8 @@ export default function App() {
                 <PadelDemo hwid={hwid} />
               ) : activeDemo === 'pedidos' ? (
                 <PedidosDemo hwid={hwid} />
+              ) : activeDemo === 'vitrina' ? (
+                <VitrinaDemo hwid={hwid} />
               ) : (
                 <iframe
                   src={cfg.iframeUrl}
