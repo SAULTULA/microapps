@@ -49,7 +49,7 @@ const CATEGORIES = ['Todas', 'Hamburguesas', 'Pizzas', 'Bebidas'];
 export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [view, setView] = useState('client'); // 'client' | 'admin'
   const [pinInput, setPinInput] = useState('');
-  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(true);
 
   const [isOpen, setIsOpen] = useState(true);
   const [deliveryCost, setDeliveryCost] = useState(1500);

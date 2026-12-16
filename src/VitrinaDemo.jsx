@@ -38,7 +38,7 @@ const INITIAL_ITEMS = [
 export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
   const [view, setView] = useState('client'); // 'client' | 'admin'
   const [pinInput, setPinInput] = useState('');
-  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(true);
 
   const [items, setItems] = useState(INITIAL_ITEMS);
   const [bizName, setBizName] = useState(() => localStorage.getItem('ksm_vitrina_biz_name') || 'Mi Tienda');

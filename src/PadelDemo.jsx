@@ -52,7 +52,7 @@ const INITIAL_MATCHES = [
 export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
   const [view, setView] = useState('player'); // 'player' | 'admin'
   const [pinInput, setPinInput] = useState('');
-  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminUnlocked, setAdminUnlocked] = useState(true);
 
   const [courtCount, setCourtCount] = useState(4);
   const [bizName, setBizName] = useState(() => localStorage.getItem('ksm_padel_biz_name') || 'Mi Club de Pádel');
