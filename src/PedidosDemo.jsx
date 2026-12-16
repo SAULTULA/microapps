@@ -69,6 +69,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [address, setAddress] = useState('');
   const [orderSentMsg, setOrderSentMsg] = useState('');
   const [orders, setOrders] = useState([]);
+  const [syncError, setSyncError] = useState('');
 
   const fetchSupabaseState = async () => {
     try {
@@ -80,19 +81,20 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
           headers: SB_HEADERS,
         }),
       ]);
-      if (cfgRes.ok) {
-        const cfg = await cfgRes.json();
-        if (cfg[0]) {
-          setIsOpen(Boolean(cfg[0].is_open));
-          setDeliveryCost(Number(cfg[0].delivery_cost) || 0);
-        }
+      if (!cfgRes.ok || !ordRes.ok) {
+        setSyncError(`Error Supabase (${cfgRes.status}/${ordRes.status}). Verifica el SQL.`);
+        return;
       }
-      if (ordRes.ok) {
-        const list = await ordRes.json();
-        if (Array.isArray(list)) setOrders(list);
+      setSyncError('');
+      const cfg = await cfgRes.json();
+      if (cfg[0]) {
+        setIsOpen(Boolean(cfg[0].is_open));
+        setDeliveryCost(Number(cfg[0].delivery_cost) || 0);
       }
+      const list = await ordRes.json();
+      if (Array.isArray(list)) setOrders(list);
     } catch {
-      // Silencioso si aún no se creó la tabla
+      setSyncError('Sin conexión con Supabase.');
     }
   };
 
@@ -184,10 +186,10 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     const nextOpen = !isOpen;
     setIsOpen(nextOpen);
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_config?id=eq.default`, {
-        method: 'PATCH',
-        headers: SB_HEADERS,
-        body: JSON.stringify({ is_open: nextOpen }),
+      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_config`, {
+        method: 'POST',
+        headers: { ...SB_HEADERS, Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ id: 'default', is_open: nextOpen, delivery_cost: deliveryCost }),
       });
     } catch {
       // Ignorar
@@ -335,6 +337,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
 
           <div className={styles.cart__list}>
             <h4 className={styles.cart__title}>Órdenes Recibidas ({orders.length})</h4>
+            {syncError && <p className={styles.product__desc}>{syncError}</p>}
             {orders.length === 0 ? (
               <p className={styles.product__desc}>Todavía no hay pedidos nuevos.</p>
             ) : (
