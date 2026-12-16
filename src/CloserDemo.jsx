@@ -16,6 +16,21 @@ export default function CloserDemo() {
   const [priceText, setPriceText] = useState(
     () => localStorage.getItem('ksm_closer_price') || '$15.000 ARS (pago único) o $8.500 ARS/mes'
   );
+  const [customFaqs, setCustomFaqs] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ksm_closer_faqs');
+      return saved
+        ? JSON.parse(saved)
+        : [
+            { id: 1, keyword: 'horario', answer: 'Atendemos de lunes a sábado de 9 a 20hs.' },
+            { id: 2, keyword: 'garantia', answer: 'Tienes soporte incluido y garantía de funcionamiento.' },
+          ];
+    } catch {
+      return [];
+    }
+  });
+  const [newKeyword, setNewKeyword] = useState('');
+  const [newAnswer, setNewAnswer] = useState('');
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const [listening, setListening] = useState(false);
 
@@ -38,6 +53,8 @@ export default function CloserDemo() {
 
   const buildReply = (q) => {
     const lower = q.toLowerCase();
+    const matchedFaq = customFaqs.find((f) => lower.includes(f.keyword.toLowerCase()));
+    if (matchedFaq) return matchedFaq.answer;
     if (lower.includes('precio') || lower.includes('sale') || lower.includes('cuanto') || lower.includes('valor')) {
       return `El valor actual en ${bizName} es ${priceText}. ¿Te gustaría que te active el acceso ahora?`;
     }
@@ -141,6 +158,61 @@ export default function CloserDemo() {
             }}
             className={styles.input}
           />
+
+          <p className={styles.closer__subtitle}>
+            <strong>Respuestas personalizadas (Palabra clave → Respuesta):</strong>
+          </p>
+          <div className={styles['form-row']}>
+            <input
+              type="text"
+              placeholder="Palabra clave (ej: envio)"
+              value={newKeyword}
+              onChange={(e) => setNewKeyword(e.target.value)}
+              className={styles.input}
+            />
+            <input
+              type="text"
+              placeholder="Respuesta del asistente"
+              value={newAnswer}
+              onChange={(e) => setNewAnswer(e.target.value)}
+              className={styles.input}
+            />
+            <button
+              type="button"
+              onClick={() => {
+                if (!newKeyword.trim() || !newAnswer.trim()) return;
+                const updated = [
+                  ...customFaqs,
+                  { id: Date.now(), keyword: newKeyword.trim(), answer: newAnswer.trim() },
+                ];
+                setCustomFaqs(updated);
+                localStorage.setItem('ksm_closer_faqs', JSON.stringify(updated));
+                setNewKeyword('');
+                setNewAnswer('');
+              }}
+              className={styles.btn}
+            >
+              + Agregar
+            </button>
+          </div>
+          {customFaqs.map((f) => (
+            <div key={f.id} className={styles['form-row']}>
+              <span className={styles.closer__subtitle}>
+                <strong>{f.keyword}:</strong> {f.answer}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  const updated = customFaqs.filter((item) => item.id !== f.id);
+                  setCustomFaqs(updated);
+                  localStorage.setItem('ksm_closer_faqs', JSON.stringify(updated));
+                }}
+                className={`${styles.btn} ${styles['btn--secondary']}`}
+              >
+                Quitar
+              </button>
+            </div>
+          ))}
         </div>
       ) : (
         <>
