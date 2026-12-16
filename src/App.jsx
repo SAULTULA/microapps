@@ -53,6 +53,7 @@ const APP_IMAGES = {
   'ksm-padel': '/celularpadel.png',
   'ksm-pedidos': '/cliente.png',
   'ksm-vitrina': '/vitrina.png',
+  'ksm-closer': '/closer.png',
   'ksm-soberana': '/soberana.png',
   'ksm-presupuestos': '/presup.png',
   'ksm-focus': '/focus.png',
