@@ -314,19 +314,21 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
             </button>
           </form>
 
-          <div className={styles.cart__list}>
-            <h4 className={styles.cart__title}>Órdenes Recibidas ({orders.length})</h4>
+          <div className={styles['orders-box']}>
+            <h4 className={styles.cart__title}>🔔 Órdenes Recibidas ({orders.length})</h4>
             {syncError && <p className={styles.product__desc}>{syncError}</p>}
             {orders.length === 0 ? (
               <p className={styles.product__desc}>Todavía no hay pedidos nuevos.</p>
             ) : (
               orders.map((o) => (
-                <div key={o.id} className={styles.cart__item}>
-                  <div>
+                <div key={o.id} className={styles['order-card']}>
+                  <div className={styles['order-card__info']}>
                     <strong>
-                      {o.time} · \${o.total.toLocaleString('es-AR')}
-                    </strong>{' '}
-                    — {o.items} ({o.mode} · {o.payment})
+                      {o.time} · \${Number(o.total).toLocaleString('es-AR')} — {o.items}
+                    </strong>
+                    <span className={styles['order-card__meta']}>
+                      {o.mode} · Pago: {o.payment}
+                    </span>
                   </div>
                   <button
                     type="button"
