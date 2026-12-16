@@ -4,6 +4,7 @@ import PadelDemo from './PadelDemo.jsx';
 import PedidosDemo from './PedidosDemo.jsx';
 import VitrinaDemo from './VitrinaDemo.jsx';
 import CloserDemo from './CloserDemo.jsx';
+import { supabase } from './supabase.js';
 
 const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_CONFIG = {
@@ -276,9 +277,14 @@ function buildWhatsAppLink(appName, detail) {
 export default function App() {
   const [activeFilter, setActiveFilter] = useState('Todas');
   const [activeDemo, setActiveDemo] = useState(() => {
-    const d = new URLSearchParams(window.location.search).get('demo');
+    const params = new URLSearchParams(window.location.search);
+    const d = params.get('demo') || params.get('app');
     return DEMO_CONFIG[d] ? d : null;
   });
+  const [licensedClient, setLicensedClient] = useState(() => {
+    return new URLSearchParams(window.location.search).get('cliente') || null;
+  });
+  const [clientStatus, setClientStatus] = useState('checking'); // 'checking' | 'active' | 'blocked'
   const [hwid] = useState(() => getOrCreateHwid());
   const [clientName, setClientName] = useState('');
   const [demoKeyInput, setDemoKeyInput] = useState('');
@@ -287,7 +293,27 @@ export default function App() {
   const [demoMinutesLeft, setDemoMinutesLeft] = useState(60);
 
   useEffect(() => {
-    if (!activeDemo) return;
+    if (!licensedClient) {
+      setClientStatus('active');
+      return;
+    }
+    supabase
+      .from('ksm_owners')
+      .select('active')
+      .eq('username', licensedClient)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data && data.active === false) {
+          setClientStatus('blocked');
+        } else {
+          setClientStatus('active');
+        }
+      })
+      .catch(() => setClientStatus('active'));
+  }, [licensedClient]);
+
+  useEffect(() => {
+    if (!activeDemo || licensedClient) return;
     const key = 'ksm_demo_started_at';
     let startedAt = Number(localStorage.getItem(key));
     if (!startedAt) {
@@ -347,6 +373,7 @@ export default function App() {
       activeDemo === 'pedidos' ||
       activeDemo === 'vitrina' ||
       activeDemo === 'closer';
+    const isDemoExpired = !licensedClient && isPublicClientApp && demoMinutesLeft === 0;
     const requestText = `Hola Saul! Solicito clave de demo para *${demoTitle}*.\nNombre: ${clientName.trim() || 'Sin nombre'}\nHWID: ${hwid}`;
     const requestWaUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(requestText)}`;
 
@@ -362,20 +389,31 @@ export default function App() {
               ← Volver al Catálogo
             </button>
             <span className={styles.header__badge}>
-              {isPublicClientApp
-                ? demoMinutesLeft > 0
-                  ? `Demo libre · ${demoMinutesLeft} min restantes`
-                  : 'Demo finalizada (1 hora)'
-                : demoUnlocked
-                  ? 'Demo Desbloqueada'
-                  : 'Acceso con Clave KSM'}
+              {licensedClient
+                ? clientStatus === 'blocked'
+                  ? 'Servicio Suspendido'
+                  : `Cliente: ${licensedClient}`
+                : isPublicClientApp
+                  ? demoMinutesLeft > 0
+                    ? `Demo libre · ${demoMinutesLeft} min restantes`
+                    : 'Demo finalizada (1 hora)'
+                  : demoUnlocked
+                    ? 'Demo Desbloqueada'
+                    : 'Acceso con Clave KSM'}
             </span>
           </div>
         </header>
 
         <main className={styles.section}>
           <div className={styles.container}>
-            {isPublicClientApp && demoMinutesLeft === 0 ? (
+            {licensedClient && clientStatus === 'blocked' ? (
+              <div className={styles.card}>
+                <h2 className={styles.card__title}>Servicio Suspendido</h2>
+                <p className={styles.card__text}>
+                  La suscripción de este negocio se encuentra pausada temporalmente.
+                </p>
+              </div>
+            ) : isDemoExpired ? (
               <div className={styles.card}>
                 <h2 className={styles.card__title}>Tiempo de prueba finalizado (1 hora)</h2>
                 <p className={styles.card__text}>
