@@ -202,6 +202,65 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     }
   };
 
+  const exportShiftPdf = () => {
+    const today = new Date().toLocaleDateString('es-AR');
+    const totalDay = orders.reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    const totalCash = orders
+      .filter((o) => o.payment === 'Efectivo')
+      .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+    const totalTransf = orders
+      .filter((o) => o.payment === 'Transferencia')
+      .reduce((acc, o) => acc + (Number(o.total) || 0), 0);
+
+    const rows = orders
+      .map(
+        (o) =>
+          `<tr>
+            <td>${o.time || '-'}</td>
+            <td>${o.items || '-'}</td>
+            <td>${o.mode || '-'}</td>
+            <td>${o.payment || '-'}</td>
+            <td>$${Number(o.total || 0).toLocaleString('es-AR')}</td>
+          </tr>`
+      )
+      .join('');
+
+    const win = window.open('', '_blank');
+    if (!win) return;
+    win.document.write(`
+      <html>
+        <head>
+          <title>Cierre de Turno - ${today}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 24px; color: #111; }
+            h1 { margin-bottom: 4px; }
+            table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+            th, td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 13px; }
+            th { background: #f3f4f6; }
+            .totals { margin-top: 16px; font-size: 15px; line-height: 1.6; }
+          </style>
+        </head>
+        <body>
+          <h1>Cierre de Turno — KSM Pedidos</h1>
+          <p>Fecha: ${today} · Operaciones: ${orders.length}</p>
+          <table>
+            <thead>
+              <tr><th>Hora</th><th>Detalle</th><th>Modalidad</th><th>Pago</th><th>Total</th></tr>
+            </thead>
+            <tbody>${rows || '<tr><td colspan="5">Sin operaciones</td></tr>'}</tbody>
+          </table>
+          <div class="totals">
+            <div>Efectivo: <strong>$${totalCash.toLocaleString('es-AR')}</strong></div>
+            <div>Transferencia: <strong>$${totalTransf.toLocaleString('es-AR')}</strong></div>
+            <div>TOTAL DEL DÍA: <strong>$${totalDay.toLocaleString('es-AR')}</strong></div>
+          </div>
+          <script>window.print();</script>
+        </body>
+      </html>
+    `);
+    win.document.close();
+  };
+
   const unlockAdmin = (e) => {
     e.preventDefault();
     const clean = pinInput.trim().toUpperCase();
@@ -302,6 +361,13 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
           <div className={styles['form-row']}>
             <button type="button" onClick={toggleOpenStore} className={styles.btn}>
               {isOpen ? 'Cerrar Local Ahora' : 'Abrir Local Ahora'}
+            </button>
+            <button
+              type="button"
+              onClick={exportShiftPdf}
+              className={`${styles.btn} ${styles['btn--secondary']}`}
+            >
+              📄 Cierre de Turno (PDF)
             </button>
             <input
               type="number"
