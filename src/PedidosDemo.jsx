@@ -61,6 +61,8 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [paymentMethod, setPaymentMethod] = useState('Transferencia');
   const [address, setAddress] = useState('');
   const [orderSentMsg, setOrderSentMsg] = useState('');
+  const [clientChatInput, setClientChatInput] = useState('');
+  const [adminChatMap, setAdminChatMap] = useState({});
   const [lastOrderId, setLastOrderId] = useState(() => {
     try {
       return Number(localStorage.getItem('ksm_last_order_id')) || null;
@@ -176,6 +178,18 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     }
   };
 
+  const sendChatMessage = async (orderId, sender, text, currentChat = '') => {
+    const clean = text.trim();
+    if (!clean) return;
+    const nextChat = currentChat ? `${currentChat}\n${sender}: ${clean}` : `${sender}: ${clean}`;
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, chat: nextChat } : o)));
+    try {
+      await supabase.from('pedidos_orders').update({ chat: nextChat }).eq('id', orderId);
+    } catch {
+      // Ignorar
+    }
+  };
+
   const toggleOpenStore = async () => {
     const nextOpen = !isOpen;
     setIsOpen(nextOpen);
@@ -230,7 +244,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
               isOpen ? styles['pedidos__status--open'] : styles['pedidos__status--closed']
             }`}
           >
-            {isOpen ? '🟢 Abierto ahora · Pedidos por WhatsApp' : '🔴 Cerrado temporalmente'}
+            {isOpen ? '🟢 Abierto ahora · Pedidos en vivo' : '🔴 Cerrado temporalmente'}
           </span>
           <h3 className={styles.pedidos__title}>KSM Pedidos — Menú Digital</h3>
         </div>
@@ -342,6 +356,32 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
                     <span className={styles['order-card__meta']}>
                       {o.mode} · Pago: {o.payment}
                     </span>
+                    {o.chat && (
+                      <pre className={styles['order-card__meta']} style={{ whiteSpace: 'pre-wrap' }}>
+                        {o.chat}
+                      </pre>
+                    )}
+                    <div className={styles['form-row']}>
+                      <input
+                        type="text"
+                        placeholder="Mensaje al cliente..."
+                        value={adminChatMap[o.id] || ''}
+                        onChange={(e) =>
+                          setAdminChatMap((prev) => ({ ...prev, [o.id]: e.target.value }))
+                        }
+                        className={styles.input}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sendChatMessage(o.id, 'Local', adminChatMap[o.id] || '', o.chat || '');
+                          setAdminChatMap((prev) => ({ ...prev, [o.id]: '' }));
+                        }}
+                        className={`${styles.btn} ${styles['btn--secondary']}`}
+                      >
+                        Enviar
+                      </button>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -500,6 +540,35 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
                           : '⏱️ Demora aprox. con delivery: 30-45 min'}
                       </span>
                     )}
+                    {myOrder.chat && (
+                      <pre className={styles['order-card__meta']} style={{ whiteSpace: 'pre-wrap' }}>
+                        {myOrder.chat}
+                      </pre>
+                    )}
+                    <div className={styles['form-row']}>
+                      <input
+                        type="text"
+                        placeholder="Escribir mensaje al local..."
+                        value={clientChatInput}
+                        onChange={(e) => setClientChatInput(e.target.value)}
+                        className={styles.input}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          sendChatMessage(
+                            myOrder.id,
+                            'Cliente',
+                            clientChatInput,
+                            myOrder.chat || ''
+                          );
+                          setClientChatInput('');
+                        }}
+                        className={`${styles.btn} ${styles['btn--secondary']}`}
+                      >
+                        Enviar
+                      </button>
+                    </div>
                   </div>
                 );
               })()}

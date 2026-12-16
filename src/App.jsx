@@ -11,7 +11,7 @@ const DEMO_CONFIG = {
     appCode: 'KSMPADELCL',
   },
   pedidos: {
-    title: 'KSM Pedidos WhatsApp',
+    title: 'KSM Pedidos',
     masterKey: 'KSM-PEDIDOS-2026',
     appCode: 'KSMPEDIDOS',
   },
@@ -98,15 +98,15 @@ const MICROAPPS = [
   },
   {
     id: 'ksm-pedidos',
-    name: 'KSM Pedidos WhatsApp',
+    name: 'KSM Pedidos',
     category: 'Web / Android',
     license: 'Mensual: USD 6 / $8.500 ARS · Pago Único: USD 12 / $15.000 ARS',
     version: 'v1.0.0',
     problem:
-      'Menú digital y carrito rápido para rotiserías, hamburgueserías y emprendedores: el cliente arma su pedido y llega ordenado directo a tu WhatsApp.',
+      'Menú digital y carrito rápido para rotiserías, hamburgueserías y emprendedores: el cliente arma su pedido y se procesa en vivo dentro de la app sin comisiones.',
     features: [
-      'Vista Cliente con carrito + Vista Dueño con PIN',
-      'Control de stock y botón Abierto / Cerrado',
+      'Vista Cliente con carrito + Vista Dueño con órdenes en vivo',
+      'Control de stock, botón Abierto / Cerrado y chat directo',
       'Activación con Sistema de Licencias KSM',
     ],
     demoUrl: null,
