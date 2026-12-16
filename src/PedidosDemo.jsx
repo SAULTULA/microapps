@@ -1,15 +1,8 @@
 import { useState, useEffect } from 'react';
 import styles from './PedidosDemo.module.css';
+import { supabase } from './supabase.js';
 
-const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_PIN = '1234';
-const SUPABASE_URL = 'https://jshouysznquecykcyblw.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_YOcg2PmPSzVcAY1hxGgp4g_zvMqUxve';
-
-const SB_HEADERS = {
-  apikey: SUPABASE_KEY,
-  'Content-Type': 'application/json',
-};
 
 const INITIAL_PRODUCTS = [
   {
@@ -73,25 +66,21 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const fetchSupabaseState = async () => {
     try {
       const [cfgRes, ordRes] = await Promise.all([
-        fetch(`${SUPABASE_URL}/rest/v1/pedidos_config?id=eq.default&select=*`, {
-          headers: SB_HEADERS,
-        }),
-        fetch(`${SUPABASE_URL}/rest/v1/pedidos_orders?select=*&order=id.desc`, {
-          headers: SB_HEADERS,
-        }),
+        supabase.from('pedidos_config').select('*').eq('id', 'default').maybeSingle(),
+        supabase.from('pedidos_orders').select('*').order('id', { ascending: false }),
       ]);
-      if (!cfgRes.ok || !ordRes.ok) {
-        setSyncError(`Error Supabase (${cfgRes.status}/${ordRes.status}). Verifica el SQL.`);
+      if (cfgRes.error || ordRes.error) {
+        setSyncError(
+          `Error Supabase: ${cfgRes.error?.message || ordRes.error?.message || 'Verifica el SQL'}`
+        );
         return;
       }
       setSyncError('');
-      const cfg = await cfgRes.json();
-      if (cfg[0]) {
-        setIsOpen(Boolean(cfg[0].is_open));
-        setDeliveryCost(Number(cfg[0].delivery_cost) || 0);
+      if (cfgRes.data) {
+        setIsOpen(Boolean(cfgRes.data.is_open));
+        setDeliveryCost(Number(cfgRes.data.delivery_cost) || 0);
       }
-      const list = await ordRes.json();
-      if (Array.isArray(list)) setOrders(list);
+      if (Array.isArray(ordRes.data)) setOrders(ordRes.data);
     } catch {
       setSyncError('Sin conexión con Supabase.');
     }
@@ -150,11 +139,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     setTimeout(() => setOrderSentMsg(''), 4000);
 
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_orders`, {
-        method: 'POST',
-        headers: SB_HEADERS,
-        body: JSON.stringify(newOrder),
-      });
+      await supabase.from('pedidos_orders').insert(newOrder);
     } catch {
       // Ignorar
     }
@@ -171,11 +156,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o)));
 
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_orders?id=eq.${orderId}`, {
-        method: 'PATCH',
-        headers: SB_HEADERS,
-        body: JSON.stringify({ status: nextStatus }),
-      });
+      await supabase.from('pedidos_orders').update({ status: nextStatus }).eq('id', orderId);
     } catch {
       // Ignorar
     }
@@ -185,11 +166,9 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
     const nextOpen = !isOpen;
     setIsOpen(nextOpen);
     try {
-      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_config`, {
-        method: 'POST',
-        headers: { ...SB_HEADERS, Prefer: 'resolution=merge-duplicates' },
-        body: JSON.stringify({ id: 'default', is_open: nextOpen, delivery_cost: deliveryCost }),
-      });
+      await supabase
+        .from('pedidos_config')
+        .upsert({ id: 'default', is_open: nextOpen, delivery_cost: deliveryCost });
     } catch {
       // Ignorar
     }
