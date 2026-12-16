@@ -41,6 +41,8 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
   const [adminUnlocked, setAdminUnlocked] = useState(false);
 
   const [items, setItems] = useState(INITIAL_ITEMS);
+  const [bizName, setBizName] = useState(() => localStorage.getItem('ksm_vitrina_biz_name') || 'Mi Tienda');
+  const [bizLogo, setBizLogo] = useState(() => localStorage.getItem('ksm_vitrina_biz_logo') || '');
   const [activeCat, setActiveCat] = useState('Todas');
   const [syncError, setSyncError] = useState('');
 
@@ -136,10 +138,17 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
     <div className={styles.vitrina}>
       <div className={styles.vitrina__header}>
         <div>
-          <h3 className={styles.vitrina__title}>KSM Vitrina — Catálogo Propio</h3>
-          <p className={styles.vitrina__subtitle}>
-            Tu vidriera online sincronizada en vivo para mostrar productos y precios.
-          </p>
+          <h3 className={styles.vitrina__title}>
+            {bizLogo && (
+              <img
+                src={bizLogo}
+                alt={bizName}
+                style={{ height: '28px', verticalAlign: 'middle', marginRight: '8px', borderRadius: '6px' }}
+              />
+            )}
+            {bizName}
+          </h3>
+          <p className={styles.vitrina__subtitle}>Powered by KSM Vitrina</p>
         </div>
 
         <div className={styles.vitrina__tabs}>
@@ -192,7 +201,29 @@ export default function VitrinaDemo({ hwid = 'KSM-DEMO01' }) {
         </div>
       ) : view === 'admin' ? (
         <div className={styles.box}>
-          <h4 className={styles.item__name}>Agregar Producto a la Vitrina</h4>
+          <h4 className={styles.item__name}>Personalizar Tienda y Agregar Producto</h4>
+          <div className={styles['form-row']}>
+            <input
+              type="text"
+              placeholder="Nombre de tu tienda"
+              value={bizName}
+              onChange={(e) => {
+                setBizName(e.target.value);
+                localStorage.setItem('ksm_vitrina_biz_name', e.target.value);
+              }}
+              className={styles.input}
+            />
+            <input
+              type="url"
+              placeholder="URL de tu logo (opcional)"
+              value={bizLogo}
+              onChange={(e) => {
+                setBizLogo(e.target.value);
+                localStorage.setItem('ksm_vitrina_biz_logo', e.target.value);
+              }}
+              className={styles.input}
+            />
+          </div>
           {syncError && <p className={styles.vitrina__subtitle}>{syncError}</p>}
           <form onSubmit={addItem} className={styles['form-row']}>
             <input

@@ -55,6 +55,8 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
   const [adminUnlocked, setAdminUnlocked] = useState(false);
 
   const [courtCount, setCourtCount] = useState(4);
+  const [bizName, setBizName] = useState(() => localStorage.getItem('ksm_padel_biz_name') || 'Mi Club de Pádel');
+  const [bizLogo, setBizLogo] = useState(() => localStorage.getItem('ksm_padel_biz_logo') || '');
   const courts = Array.from({ length: courtCount }, (_, i) => `Cancha ${i + 1}`);
 
   const [bookings, setBookings] = useState(INITIAL_BOOKINGS);
@@ -235,7 +237,17 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
           <span className={styles.padel__badge}>
             Demo Interactiva · Cada club recibe su propia WebApp
           </span>
-          <h3 className={styles.padel__title}>KSM Padel Club — Grilla Multi-Cancha</h3>
+          <h3 className={styles.padel__title}>
+            {bizLogo && (
+              <img
+                src={bizLogo}
+                alt={bizName}
+                style={{ height: '28px', verticalAlign: 'middle', marginRight: '8px', borderRadius: '6px' }}
+              />
+            )}
+            {bizName}
+          </h3>
+          <span className={styles.box__subtitle}>Powered by KSM Padel Club</span>
         </div>
 
         <div className={styles.padel__tabs}>
@@ -337,6 +349,26 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
 
           {view === 'admin' && (
             <div className={styles['form-row']}>
+              <input
+                type="text"
+                placeholder="Nombre del club"
+                value={bizName}
+                onChange={(e) => {
+                  setBizName(e.target.value);
+                  localStorage.setItem('ksm_padel_biz_name', e.target.value);
+                }}
+                className={styles.input}
+              />
+              <input
+                type="url"
+                placeholder="URL del logo (opcional)"
+                value={bizLogo}
+                onChange={(e) => {
+                  setBizLogo(e.target.value);
+                  localStorage.setItem('ksm_padel_biz_logo', e.target.value);
+                }}
+                className={styles.input}
+              />
               <input
                 type="number"
                 min={1}

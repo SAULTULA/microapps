@@ -53,6 +53,8 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
 
   const [isOpen, setIsOpen] = useState(true);
   const [deliveryCost, setDeliveryCost] = useState(1500);
+  const [bizName, setBizName] = useState(() => localStorage.getItem('ksm_pedidos_biz_name') || 'Mi Local');
+  const [bizLogo, setBizLogo] = useState(() => localStorage.getItem('ksm_pedidos_biz_logo') || '');
   const [products, setProducts] = useState(INITIAL_PRODUCTS);
   const [activeCat, setActiveCat] = useState('Todas');
 
@@ -250,7 +252,13 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
           </style>
         </head>
         <body>
-          <h1>Cierre de Turno — KSM Pedidos</h1>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+            ${bizLogo ? `<img src="${bizLogo}" style="height:48px;width:auto;border-radius:8px;" />` : ''}
+            <div>
+              <h1 style="margin:0;">${bizName}</h1>
+              <small style="color:#666;">Cierre de Turno · Powered by KSM Pedidos</small>
+            </div>
+          </div>
           <p>Fecha: ${today} · Operaciones: ${orders.length}</p>
           <table>
             <thead>
@@ -314,7 +322,17 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
           >
             {isOpen ? '🟢 Abierto ahora · Pedidos en vivo' : '🔴 Cerrado temporalmente'}
           </span>
-          <h3 className={styles.pedidos__title}>KSM Pedidos — Menú Digital</h3>
+          <h3 className={styles.pedidos__title}>
+            {bizLogo && (
+              <img
+                src={bizLogo}
+                alt={bizName}
+                style={{ height: '28px', verticalAlign: 'middle', marginRight: '8px', borderRadius: '6px' }}
+              />
+            )}
+            {bizName}
+          </h3>
+          <span className={styles.product__desc}>Powered by KSM Pedidos</span>
         </div>
 
         <div className={styles.pedidos__tabs}>
@@ -367,6 +385,29 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
         </div>
       ) : view === 'admin' ? (
         <div className={styles.cart}>
+          <div className={styles['form-row']}>
+            <input
+              type="text"
+              placeholder="Nombre de tu local"
+              value={bizName}
+              onChange={(e) => {
+                setBizName(e.target.value);
+                localStorage.setItem('ksm_pedidos_biz_name', e.target.value);
+              }}
+              className={styles.input}
+            />
+            <input
+              type="url"
+              placeholder="URL de tu logo (opcional)"
+              value={bizLogo}
+              onChange={(e) => {
+                setBizLogo(e.target.value);
+                localStorage.setItem('ksm_pedidos_biz_logo', e.target.value);
+              }}
+              className={styles.input}
+            />
+          </div>
+
           <div className={styles['form-row']}>
             <button type="button" onClick={toggleOpenStore} className={styles.btn}>
               {isOpen ? 'Cerrar Local Ahora' : 'Abrir Local Ahora'}
