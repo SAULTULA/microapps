@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './PadelDemo.module.css';
+import { sbGet, sbPost, sbDelete } from './supabase.js';
 
 const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_PIN = '1234';
@@ -62,6 +63,33 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
   const [matches, setMatches] = useState(INITIAL_MATCHES);
   const [newMatchText, setNewMatchText] = useState('');
 
+  const syncPadel = async () => {
+    try {
+      const [bData, mData] = await Promise.all([
+        sbGet('padel_bookings?select=*'),
+        sbGet('padel_matches?select=*&order=id.desc'),
+      ]);
+      if (Array.isArray(bData) && bData.length > 0) {
+        const map = {};
+        bData.forEach((row) => {
+          map[row.id] = { player: row.player, status: row.status, fixed: Boolean(row.fixed) };
+        });
+        setBookings(map);
+      }
+      if (Array.isArray(mData) && mData.length > 0) {
+        setMatches(mData);
+      }
+    } catch {
+      // Silencioso si aún no se creó la tabla
+    }
+  };
+
+  useEffect(() => {
+    syncPadel();
+    const timer = setInterval(syncPadel, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
   const [barItems, setBarItems] = useState([
     { id: 1, concept: 'Alquiler 2 Paletas + Tubo pelotas', amount: 8500, paid: true },
     { id: 2, concept: '4 Aguas + 2 Gatorade (Cancha 2)', amount: 7200, paid: false },
@@ -72,11 +100,18 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
   const [playersText, setPlayersText] = useState('Juan, Pedro, Lucas, Nico, Sofi, Agus, Leo, Dani');
   const [rounds, setRounds] = useState([]);
 
-  const reserveSlot = (court, hour) => {
+  const reserveSlot = async (court, hour) => {
     const key = `${court}-${hour}`;
     if (bookings[key]) return;
-    const msg = `Hola! Quiero reservar *${court}* hoy a las *${hour}* en KSM Padel Club.`;
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+    const player = window.prompt(`Tu nombre para reservar ${court} a las ${hour}:`);
+    if (!player || !player.trim()) return;
+    const entry = { player: player.trim(), status: 'reservado', fixed: false };
+    setBookings((prev) => ({ ...prev, [key]: entry }));
+    try {
+      await sbPost('padel_bookings', { id: key, ...entry }, true);
+    } catch {
+      // Ignorar
+    }
   };
 
   const sendReminder = (court, hour, player) => {
@@ -84,7 +119,7 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const cycleBooking = (court, hour) => {
+  const cycleBooking = async (court, hour) => {
     const key = `${court}-${hour}`;
     const current = bookings[key];
     const currentStatus = current ? current.status : 'libre';
@@ -94,17 +129,25 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
       const copy = { ...bookings };
       delete copy[key];
       setBookings(copy);
+      try {
+        await sbDelete(`padel_bookings?id=eq.${encodeURIComponent(key)}`);
+      } catch {
+        // Ignorar
+      }
       return;
     }
 
-    setBookings((prev) => ({
-      ...prev,
-      [key]: {
-        player: current?.player || newPlayerName.trim() || 'Cliente',
-        status: next,
-        fixed: next === 'fijo',
-      },
-    }));
+    const entry = {
+      player: current?.player || newPlayerName.trim() || 'Cliente',
+      status: next,
+      fixed: next === 'fijo',
+    };
+    setBookings((prev) => ({ ...prev, [key]: entry }));
+    try {
+      await sbPost('padel_bookings', { id: key, ...entry }, true);
+    } catch {
+      // Ignorar
+    }
   };
 
   const joinMatch = (info) => {
@@ -112,11 +155,17 @@ export default function PadelDemo({ hwid = 'KSM-DEMO01' }) {
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
   };
 
-  const addMatch = (e) => {
+  const addMatch = async (e) => {
     e.preventDefault();
     if (!newMatchText.trim()) return;
-    setMatches((prev) => [{ id: Date.now(), info: newMatchText.trim() }, ...prev]);
+    const item = { id: Date.now(), info: newMatchText.trim() };
+    setMatches((prev) => [item, ...prev]);
     setNewMatchText('');
+    try {
+      await sbPost('padel_matches', item);
+    } catch {
+      // Ignorar
+    }
   };
 
   const unlockAdmin = (e) => {
