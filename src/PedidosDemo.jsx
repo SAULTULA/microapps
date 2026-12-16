@@ -1,8 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './PedidosDemo.module.css';
 
 const WHATSAPP_NUMBER = '5491166508379';
 const DEMO_PIN = '1234';
+const SUPABASE_URL = 'https://jshouysznquecykcyblw.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_YOcg2PmPSzVcAY1hxGgp4g_zvMqUxve';
+
+const SB_HEADERS = {
+  apikey: SUPABASE_KEY,
+  Authorization: `Bearer ${SUPABASE_KEY}`,
+  'Content-Type': 'application/json',
+};
 
 const INITIAL_PRODUCTS = [
   {
@@ -60,14 +68,39 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const [paymentMethod, setPaymentMethod] = useState('Transferencia');
   const [address, setAddress] = useState('');
   const [orderSentMsg, setOrderSentMsg] = useState('');
-  const [orders, setOrders] = useState(() => {
+  const [orders, setOrders] = useState([]);
+
+  const fetchSupabaseState = async () => {
     try {
-      const saved = localStorage.getItem('ksm_pedidos_orders_v1');
-      return saved ? JSON.parse(saved) : [];
+      const [cfgRes, ordRes] = await Promise.all([
+        fetch(`${SUPABASE_URL}/rest/v1/pedidos_config?id=eq.default&select=*`, {
+          headers: SB_HEADERS,
+        }),
+        fetch(`${SUPABASE_URL}/rest/v1/pedidos_orders?select=*&order=id.desc`, {
+          headers: SB_HEADERS,
+        }),
+      ]);
+      if (cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        if (cfg[0]) {
+          setIsOpen(Boolean(cfg[0].is_open));
+          setDeliveryCost(Number(cfg[0].delivery_cost) || 0);
+        }
+      }
+      if (ordRes.ok) {
+        const list = await ordRes.json();
+        if (Array.isArray(list)) setOrders(list);
+      }
     } catch {
-      return [];
+      // Silencioso si aún no se creó la tabla
     }
-  });
+  };
+
+  useEffect(() => {
+    fetchSupabaseState();
+    const timer = setInterval(fetchSupabaseState, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   const [newName, setNewName] = useState('');
   const [newPrice, setNewPrice] = useState('');
@@ -99,7 +132,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
   const shipping = deliveryMode === 'delivery' && cart.length > 0 ? deliveryCost : 0;
   const total = subtotal + shipping;
 
-  const sendOrderInsideApp = () => {
+  const sendOrderInsideApp = async () => {
     if (cart.length === 0 || !isOpen) return;
     const newOrder = {
       id: Date.now(),
@@ -110,30 +143,52 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
       total,
       status: 'Pendiente',
     };
-    const updated = [newOrder, ...orders];
-    setOrders(updated);
-    try {
-      localStorage.setItem('ksm_pedidos_orders_v1', JSON.stringify(updated));
-    } catch {
-      // Ignorar
-    }
+    setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
     setOrderSentMsg('✓ Pedido enviado al local. ¡Ya está en preparación!');
     setTimeout(() => setOrderSentMsg(''), 4000);
+
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_orders`, {
+        method: 'POST',
+        headers: SB_HEADERS,
+        body: JSON.stringify(newOrder),
+      });
+    } catch {
+      // Ignorar
+    }
   };
 
-  const advanceOrderStatus = (orderId) => {
+  const advanceOrderStatus = async (orderId) => {
     const nextMap = {
       Pendiente: 'En preparación',
       'En preparación': 'Entregado',
       Entregado: 'Entregado',
     };
-    const updated = orders.map((o) =>
-      o.id === orderId ? { ...o, status: nextMap[o.status] || 'Entregado' } : o
-    );
-    setOrders(updated);
+    const target = orders.find((o) => o.id === orderId);
+    const nextStatus = nextMap[target?.status] || 'Entregado';
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o)));
+
     try {
-      localStorage.setItem('ksm_pedidos_orders_v1', JSON.stringify(updated));
+      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_orders?id=eq.${orderId}`, {
+        method: 'PATCH',
+        headers: SB_HEADERS,
+        body: JSON.stringify({ status: nextStatus }),
+      });
+    } catch {
+      // Ignorar
+    }
+  };
+
+  const toggleOpenStore = async () => {
+    const nextOpen = !isOpen;
+    setIsOpen(nextOpen);
+    try {
+      await fetch(`${SUPABASE_URL}/rest/v1/pedidos_config?id=eq.default`, {
+        method: 'PATCH',
+        headers: SB_HEADERS,
+        body: JSON.stringify({ is_open: nextOpen }),
+      });
     } catch {
       // Ignorar
     }
@@ -237,7 +292,7 @@ export default function PedidosDemo({ hwid = 'KSM-DEMO01' }) {
       ) : view === 'admin' ? (
         <div className={styles.cart}>
           <div className={styles['form-row']}>
-            <button type="button" onClick={() => setIsOpen(!isOpen)} className={styles.btn}>
+            <button type="button" onClick={toggleOpenStore} className={styles.btn}>
               {isOpen ? 'Cerrar Local Ahora' : 'Abrir Local Ahora'}
             </button>
             <input
